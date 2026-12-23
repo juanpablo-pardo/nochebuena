@@ -1,0 +1,22 @@
+🎄 GUARDA AQUÍ TUS AVATARES GENERADOS CON IA 🎄
+=================================================
+
+Ejemplo de archivos:
+- mama.png
+- papa.png
+- abuela.png
+- abuelo.png
+- hermano.png
+- hermana.png
+- tio.png
+- tia.png
+- primo.png
+- prima.png
+- cunado.png
+- pareja.png
+
+Luego abre `src/config/family.ts` para poner los nombres reales de tu familia
+y asegurarte de que `avatarFile` coincida con cada archivo (ej: 'avatars/mama.png').
+
+Si algún archivo todavía no existe, el juego mostrará automáticamente un
+retrato pixel-art navideño muy simpático como respaldo.
