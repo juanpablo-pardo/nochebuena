@@ -36,18 +36,15 @@ export const ImpostorTv: React.FC<ImpostorTvProps> = ({
 
   if (state.phase === 'intro') {
     return (
-      <div
-        className="pixel-panel pixel-panel-red anime-speedlines anim-pop"
-        style={{ textAlign: 'center', padding: '48px 28px', margin: 'auto 0' }}
-      >
-        <div className="comic-stamp" style={{ background: '#ff2a55', color: '#fff', fontSize: '1.3rem', marginBottom: 14 }}>
+      <div className="pixel-panel pixel-panel-red anime-speedlines anim-pop tv-intro-stage">
+        <div className="comic-stamp" style={{ background: '#ff2a55', color: '#fff', fontSize: '1.45rem', marginBottom: 18 }}>
           🕵️ EL IMPOSTOR · RONDA {state.round}/{state.totalRounds}
         </div>
         <div
           className="comic-hero-title"
           style={{
-            fontSize: 'clamp(3rem, 7vw, 5.2rem)',
-            marginBottom: 18,
+            fontSize: 'clamp(3.6rem, 7.5vw, 6.2rem)',
+            marginBottom: 22,
             background: 'linear-gradient(180deg, #ffffff 0%, #ff8fa3 45%, #ff1e4d 100%)',
             WebkitBackgroundClip: 'text',
             backgroundClip: 'text',
@@ -55,20 +52,20 @@ export const ImpostorTv: React.FC<ImpostorTvProps> = ({
         >
           PALABRA INFILTRADA
         </div>
-        <p className="font-body" style={{ fontSize: '1.3rem', maxWidth: 820, margin: '0 auto 22px', color: '#fff', fontWeight: 700 }}>
+        <p className="font-body" style={{ fontSize: 'clamp(1.3rem, 2vw, 1.85rem)', maxWidth: 1000, margin: '0 auto 26px', color: '#fff', fontWeight: 700, lineHeight: 1.5 }}>
           Todos recibiréis la misma <strong style={{ color: 'var(--gold)' }}>CATEGORÍA</strong> y una{' '}
           <strong style={{ color: 'var(--green)' }}>PALABRA</strong> en vuestro móvil... pero{' '}
-          <strong style={{ color: '#ff4468', fontSize: '1.45rem' }}>
+          <strong style={{ color: '#ff4468', fontSize: '1.12em' }}>
             {state.impostorIds.length === 1 ? '1 IMPOSTOR' : `${state.impostorIds.length} IMPOSTORES`}
           </strong>{' '}
           recibirán una <strong>PALABRA DISTINTA</strong> (¡sin saber que son el impostor!).
         </p>
-        <div className="pixel-badge" style={{ color: 'var(--gold)', fontSize: '1rem', marginBottom: 30 }}>
+        <div className="pixel-badge" style={{ color: 'var(--gold)', fontSize: '1.15rem', padding: '8px 18px', marginBottom: 34 }}>
           🤫 ¡QUE NADIE MIRE TU PANTALLA!
         </div>
         <div>
-          <button className="arcade-btn arcade-btn-red arcade-btn-lg" onClick={onNext}>
-            <span className="font-comic" style={{ fontSize: '2rem' }}>
+          <button className="arcade-btn arcade-btn-red arcade-btn-lg" style={{ padding: '20px 40px' }} onClick={onNext}>
+            <span className="font-comic" style={{ fontSize: '2.3rem' }}>
               ⚡ REPARTIR PALABRAS ▶
             </span>
           </button>
@@ -367,16 +364,16 @@ export const ImpostorTv: React.FC<ImpostorTvProps> = ({
     const caught = state.reveal.caughtImpostorIds.length > 0;
 
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+      <div className="tv-stage-fill">
         <div
           className={`pixel-panel anime-speedlines anim-pop ${caught ? 'pixel-panel-green' : 'pixel-panel-red anim-alarm'}`}
-          style={{ textAlign: 'center', padding: '28px 20px' }}
+          style={{ textAlign: 'center', padding: '30px 28px' }}
         >
           <div
             className="comic-hero-title"
             style={{
-              fontSize: 'clamp(2.6rem, 6vw, 4.4rem)',
-              marginBottom: 16,
+              fontSize: 'clamp(3rem, 6vw, 5rem)',
+              marginBottom: 18,
               background: caught
                 ? 'linear-gradient(180deg, #ffffff 0%, #52ffbe 55%, #00b876 100%)'
                 : 'linear-gradient(180deg, #ffffff 0%, #ff7b93 50%, #ff1e4d 100%)',
@@ -387,7 +384,7 @@ export const ImpostorTv: React.FC<ImpostorTvProps> = ({
             {caught ? '🎉 ¡IMPOSTOR DESENMASCARADO!' : '😈 ¡EL IMPOSTOR ESCAPÓ!'}
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'center', gap: 40, flexWrap: 'wrap', marginBottom: 24 }}>
+          <div style={{ display: 'flex', justifyContent: 'center', gap: 48, flexWrap: 'wrap', marginBottom: 24 }}>
             {impostors.map((imp) => (
               <div
                 key={imp.id}
@@ -403,28 +400,28 @@ export const ImpostorTv: React.FC<ImpostorTvProps> = ({
                   impostorBadge
                   bounce
                 />
-                <div className="fighter-name-3d-overlay" style={{ fontSize: '3.6rem', marginTop: -22 }}>
+                <div className="fighter-name-3d-overlay" style={{ fontSize: '3.8rem', marginTop: -22 }}>
                   {imp.name}
                 </div>
               </div>
             ))}
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 16, maxWidth: 820, margin: '0 auto' }}>
-            <div className="comic-bubble" style={{ borderColor: '#00e694' }}>
-              <div style={{ fontSize: '0.82rem', color: '#008053', fontWeight: 900, marginBottom: 2 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 20, maxWidth: 1200, margin: '0 auto' }}>
+            <div className="comic-bubble" style={{ borderColor: '#00e694', padding: '18px 24px' }}>
+              <div style={{ fontSize: '0.98rem', color: '#008053', fontWeight: 900, marginBottom: 4 }}>
                 ✅ PALABRA DE LOS INOCENTES ({state.wordEntry.category.toUpperCase()}):
               </div>
-              <div className="font-comic" style={{ fontSize: '2.7rem', color: '#04070f', lineHeight: 1.05 }}>
+              <div className="font-comic" style={{ fontSize: 'clamp(2.6rem, 4.2vw, 3.8rem)', color: '#04070f', lineHeight: 1.05 }}>
                 {state.wordEntry.word}
               </div>
             </div>
 
-            <div className="comic-bubble" style={{ borderColor: '#ff2a55' }}>
-              <div style={{ fontSize: '0.82rem', color: '#c90c33', fontWeight: 900, marginBottom: 2 }}>
+            <div className="comic-bubble" style={{ borderColor: '#ff2a55', padding: '18px 24px' }}>
+              <div style={{ fontSize: '0.98rem', color: '#c90c33', fontWeight: 900, marginBottom: 4 }}>
                 🕵️ PALABRA DEL IMPOSTOR:
               </div>
-              <div className="font-comic" style={{ fontSize: '2.7rem', color: '#ff2a55', lineHeight: 1.05 }}>
+              <div className="font-comic" style={{ fontSize: 'clamp(2.6rem, 4.2vw, 3.8rem)', color: '#ff2a55', lineHeight: 1.05 }}>
                 {state.wordEntry.impostorWord}
               </div>
             </div>
@@ -444,13 +441,13 @@ export const ImpostorTv: React.FC<ImpostorTvProps> = ({
                   avatarUrl={p.avatar_url}
                   characterId={p.character_id}
                   color={p.color}
-                  size="lg"
+                  size={players.length <= 6 ? 'xl' : 'lg'}
                   impostorBadge={isImp}
                 />
-                <div className="fighter-name-3d-overlay" style={{ fontSize: '2.2rem', marginTop: isImp ? -14 : -34 }}>
+                <div className="fighter-name-3d-overlay" style={{ fontSize: '2.5rem', marginTop: isImp ? -14 : -36 }}>
                   {p.name}
                 </div>
-                <div className="fighter-pts-pill" style={{ fontSize: '0.88rem' }}>
+                <div className="fighter-pts-pill" style={{ fontSize: '0.95rem' }}>
                   {votes} {votes === 1 ? 'voto' : 'votos'} {delta > 0 ? `· +${delta} PTS` : ''}
                 </div>
               </div>
@@ -460,7 +457,7 @@ export const ImpostorTv: React.FC<ImpostorTvProps> = ({
 
         <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
           <button className="arcade-btn arcade-btn-gold arcade-btn-lg" onClick={onNext}>
-            <span className="font-comic" style={{ fontSize: '1.8rem' }}>
+            <span className="font-comic" style={{ fontSize: '1.9rem' }}>
               VER RANKING ▶
             </span>
           </button>
@@ -470,7 +467,7 @@ export const ImpostorTv: React.FC<ImpostorTvProps> = ({
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+    <div className="tv-stage-fill">
       <ScoreboardView
         players={players}
         deltas={state.reveal?.scoreDeltas}
@@ -478,7 +475,7 @@ export const ImpostorTv: React.FC<ImpostorTvProps> = ({
       />
       <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
         <button className="arcade-btn arcade-btn-green arcade-btn-lg" onClick={onNext}>
-          <span className="font-comic" style={{ fontSize: '1.8rem' }}>
+          <span className="font-comic" style={{ fontSize: '1.9rem' }}>
             {state.round < state.totalRounds ? 'SIGUIENTE RONDA ▶' : 'CONTINUAR ▶'}
           </span>
         </button>

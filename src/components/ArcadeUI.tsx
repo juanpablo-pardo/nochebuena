@@ -211,20 +211,23 @@ export const ScoreboardView: React.FC<{
   const medals = ['🥇', '🥈', '🥉'];
 
   return (
-    <div className="pixel-panel pixel-panel-gold anime-speedlines anim-pop">
+    <div
+      className="pixel-panel pixel-panel-gold anime-speedlines anim-pop"
+      style={compact ? undefined : { flex: 1, display: 'flex', flexDirection: 'column', padding: '26px 30px' }}
+    >
       <div
         className="font-comic pixel-title-glow"
         style={{
           textAlign: 'center',
-          fontSize: compact ? '1.6rem' : '2.4rem',
-          marginBottom: 18,
+          fontSize: compact ? '1.6rem' : 'clamp(2.4rem, 3.8vw, 3.4rem)',
+          marginBottom: compact ? 14 : 22,
           letterSpacing: '0.07em',
         }}
       >
         {title}
       </div>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: compact ? 10 : 14, flex: 1, justifyContent: sorted.length <= 6 && !compact ? 'center' : 'flex-start' }}>
         {sorted.map((p, idx) => {
           const delta = deltas?.[p.id] ?? 0;
           const pct = Math.max(6, Math.round((p.score / maxScore) * 100));
@@ -234,24 +237,24 @@ export const ScoreboardView: React.FC<{
               style={{
                 display: 'flex',
                 alignItems: 'center',
-                gap: 14,
-                padding: compact ? '10px 12px' : '12px 16px',
+                gap: compact ? 12 : 20,
+                padding: compact ? '10px 12px' : '16px 24px',
                 background:
                   idx === 0
                     ? 'linear-gradient(90deg, rgba(255, 195, 25, 0.24), rgba(12, 22, 44, 0.92))'
                     : 'rgba(6, 14, 29, 0.88)',
                 border: `2.5px solid ${idx === 0 ? 'var(--gold)' : 'rgba(120, 190, 255, 0.35)'}`,
                 borderLeft: `6px solid ${p.color}`,
-                borderRadius: 8,
+                borderRadius: 10,
                 boxShadow: idx === 0 ? '0 0 26px rgba(255, 204, 51, 0.25)' : '0 4px 12px rgba(0,0,0,0.4)',
               }}
             >
               <div
                 className="font-comic"
                 style={{
-                  width: 40,
+                  width: compact ? 38 : 54,
                   textAlign: 'center',
-                  fontSize: idx < 3 ? '1.8rem' : '1.45rem',
+                  fontSize: compact ? (idx < 3 ? '1.7rem' : '1.4rem') : idx < 3 ? '2.5rem' : '1.9rem',
                   color: idx === 0 ? 'var(--gold)' : 'var(--text-muted)',
                 }}
               >
@@ -263,17 +266,17 @@ export const ScoreboardView: React.FC<{
                 avatarUrl={p.avatar_url}
                 characterId={p.character_id}
                 color={p.color}
-                size={compact ? 'xs' : 'sm'}
+                size={compact ? 'xs' : 'md'}
                 variant="slant"
                 crown={idx === 0}
               />
 
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginBottom: 4 }}>
+                <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, marginBottom: compact ? 4 : 8 }}>
                   <span
                     className="font-display"
                     style={{
-                      fontSize: compact ? '1rem' : '1.22rem',
+                      fontSize: compact ? '1rem' : 'clamp(1.35rem, 2vw, 1.85rem)',
                       color: '#ffffff',
                       textShadow: `0 0 12px ${p.color}`,
                       overflow: 'hidden',
@@ -284,7 +287,7 @@ export const ScoreboardView: React.FC<{
                     {p.name}
                   </span>
                   {p.is_bot && (
-                    <span style={{ fontSize: '0.68rem', color: 'var(--cyan)', fontWeight: 700 }}>
+                    <span style={{ fontSize: '0.72rem', color: 'var(--cyan)', fontWeight: 700 }}>
                       [BOT]
                     </span>
                   )}
@@ -293,7 +296,7 @@ export const ScoreboardView: React.FC<{
                 {/* Barra de poder estilo anime */}
                 <div
                   style={{
-                    height: 8,
+                    height: compact ? 8 : 16,
                     width: '100%',
                     background: 'rgba(255,255,255,0.08)',
                     transform: 'skewX(-16deg)',
@@ -318,8 +321,8 @@ export const ScoreboardView: React.FC<{
                   style={{
                     background: delta > 0 ? '#00d689' : '#ff2a55',
                     color: delta > 0 ? '#032117' : '#fff',
-                    fontSize: '0.95rem',
-                    padding: '3px 10px',
+                    fontSize: compact ? '0.95rem' : '1.25rem',
+                    padding: compact ? '3px 10px' : '5px 14px',
                     textShadow: 'none',
                   }}
                 >

@@ -94,34 +94,37 @@ export const TeamLobbyStage: React.FC<TeamLobbyStageProps> = ({
   const rayoPlayers = getRoster('rayo');
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-      <div className="pixel-panel pixel-panel-gold anime-speedlines anim-pop" style={{ textAlign: 'center', padding: '22px 20px' }}>
-        <div className="comic-hero-title" style={{ fontSize: 'clamp(2.4rem, 6vw, 4.2rem)', marginBottom: 6 }}>
+    <div className="tv-stage-fill">
+      <div className="pixel-panel pixel-panel-gold anime-speedlines anim-pop" style={{ textAlign: 'center', padding: '24px 24px' }}>
+        <div className="comic-hero-title" style={{ fontSize: 'clamp(2.8rem, 6vw, 4.8rem)', marginBottom: 8 }}>
           {title}
         </div>
-        <div className="font-body" style={{ fontSize: '1.08rem', color: '#fff', fontWeight: 700, marginBottom: 14 }}>
+        <div className="font-body" style={{ fontSize: 'clamp(1.1rem, 1.5vw, 1.38rem)', color: '#fff', fontWeight: 700, marginBottom: 16 }}>
           {subtitle}
         </div>
-        <div style={{ display: 'flex', justifyContent: 'center', gap: 12, flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', justifyContent: 'center', gap: 14, flexWrap: 'wrap' }}>
           <button type="button" className="arcade-btn arcade-btn-dark arcade-btn-sm" onClick={onShuffleTeams}>
             <span>🎲 REMEZCLAR EQUIPOS</span>
           </button>
-          <span className="pixel-badge" style={{ color: 'var(--cyan)' }}>
+          <span className="pixel-badge" style={{ color: 'var(--cyan)', fontSize: '0.88rem' }}>
             💡 HAZ CLIC EN CUALQUIER PERSONAJE PARA CAMBIARLO DE DOJO
           </span>
         </div>
       </div>
 
       {/* Enfrentamiento visual Dojo Fuego (Kimono Rojo) vs Dojo Rayo (Kimono Azul) */}
-      <div className="vs-grid" style={{ alignItems: 'stretch' }}>
+      <div className="vs-grid" style={{ alignItems: 'stretch', flex: 1 }}>
         {/* DOJO FUEGO */}
-        <div className="pixel-panel pixel-panel-red anime-speedlines" style={{ padding: '20px 16px' }}>
-          <div style={{ textAlign: 'center', marginBottom: 14 }}>
-            <span className="comic-stamp" style={{ background: '#ff2a55', color: '#fff', fontSize: '1.35rem' }}>
+        <div
+          className="pixel-panel pixel-panel-red anime-speedlines"
+          style={{ padding: '24px 20px', display: 'flex', flexDirection: 'column' }}
+        >
+          <div style={{ textAlign: 'center', marginBottom: 16 }}>
+            <span className="comic-stamp" style={{ background: '#ff2a55', color: '#fff', fontSize: '1.45rem' }}>
               {TEAM_META.fuego.emoji} {TEAM_META.fuego.name} · KIMONO ROJO ({fuegoPlayers.length})
             </span>
           </div>
-          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 12 }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', alignContent: 'center', gap: 18, flex: 1 }}>
             {fuegoPlayers.map((p) => (
               <button
                 key={p.id}
@@ -141,11 +144,11 @@ export const TeamLobbyStage: React.FC<TeamLobbyStageProps> = ({
                   avatarUrl={p.avatar_url}
                   characterId={p.character_id}
                   color={TEAM_META.fuego.kimonoHex}
-                  size={fuegoPlayers.length <= 4 ? 'lg' : 'md'}
+                  size={fuegoPlayers.length <= 4 ? 'hero' : fuegoPlayers.length <= 6 ? 'xl' : 'lg'}
                   variant="hero"
                   bounce
                 />
-                <div className="fighter-name-3d-overlay" style={{ fontSize: '2.1rem', marginTop: -34 }}>
+                <div className="fighter-name-3d-overlay" style={{ fontSize: fuegoPlayers.length <= 4 ? '2.8rem' : '2.2rem', marginTop: -40 }}>
                   {p.name}
                 </div>
               </button>
@@ -153,18 +156,21 @@ export const TeamLobbyStage: React.FC<TeamLobbyStageProps> = ({
           </div>
         </div>
 
-        <div className="comic-hero-title anim-float" style={{ fontSize: '4.4rem', textAlign: 'center', padding: '0 4px' }}>
+        <div className="comic-hero-title anim-float" style={{ fontSize: 'clamp(4.4rem, 6vw, 6.2rem)', textAlign: 'center', padding: '0 8px' }}>
           VS
         </div>
 
         {/* DOJO RAYO */}
-        <div className="pixel-panel pixel-panel-cyan anime-speedlines" style={{ padding: '20px 16px' }}>
-          <div style={{ textAlign: 'center', marginBottom: 14 }}>
-            <span className="comic-stamp" style={{ background: '#00b4ff', color: '#041d29', fontSize: '1.35rem', textShadow: 'none' }}>
+        <div
+          className="pixel-panel pixel-panel-cyan anime-speedlines"
+          style={{ padding: '24px 20px', display: 'flex', flexDirection: 'column' }}
+        >
+          <div style={{ textAlign: 'center', marginBottom: 16 }}>
+            <span className="comic-stamp" style={{ background: '#00b4ff', color: '#041d29', fontSize: '1.45rem', textShadow: 'none' }}>
               {TEAM_META.rayo.emoji} {TEAM_META.rayo.name} · KIMONO AZUL ({rayoPlayers.length})
             </span>
           </div>
-          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 12 }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', alignContent: 'center', gap: 18, flex: 1 }}>
             {rayoPlayers.map((p) => (
               <button
                 key={p.id}
@@ -184,11 +190,11 @@ export const TeamLobbyStage: React.FC<TeamLobbyStageProps> = ({
                   avatarUrl={p.avatar_url}
                   characterId={p.character_id}
                   color={TEAM_META.rayo.kimonoHex}
-                  size={rayoPlayers.length <= 4 ? 'lg' : 'md'}
+                  size={rayoPlayers.length <= 4 ? 'hero' : rayoPlayers.length <= 6 ? 'xl' : 'lg'}
                   variant="hero"
                   bounce
                 />
-                <div className="fighter-name-3d-overlay" style={{ fontSize: '2.1rem', marginTop: -34 }}>
+                <div className="fighter-name-3d-overlay" style={{ fontSize: rayoPlayers.length <= 4 ? '2.8rem' : '2.2rem', marginTop: -40 }}>
                   {p.name}
                 </div>
               </button>
@@ -199,7 +205,7 @@ export const TeamLobbyStage: React.FC<TeamLobbyStageProps> = ({
 
       <div style={{ display: 'flex', justifyContent: 'center' }}>
         <button type="button" className="arcade-btn arcade-btn-gold arcade-btn-lg" onClick={onStart}>
-          <span className="font-comic" style={{ fontSize: '2rem' }}>
+          <span className="font-comic" style={{ fontSize: '2.1rem' }}>
             ⚔️ ¡QUE EMPIECE LA BATALLA DE EQUIPOS! ▶
           </span>
         </button>

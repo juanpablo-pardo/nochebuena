@@ -43,23 +43,23 @@ export const SubastaTv: React.FC<SubastaTvProps> = ({
 
   if (state.phase === 'bid') {
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+      <div className="tv-stage-fill">
         <TeamScoreBanner
           teamScores={state.teamScores}
           activeTeam={state.biddingTurnTeam}
           centerLabel={`RONDA ${state.round}/${state.totalRounds}`}
         />
 
-        <div className="pixel-panel pixel-panel-gold anime-speedlines anim-pop" style={{ textAlign: 'center', padding: '28px 22px' }}>
-          <div className="comic-stamp" style={{ background: '#ffcc33', color: '#04070f', fontSize: '1.2rem', marginBottom: 12, textShadow: 'none' }}>
+        <div className="pixel-panel pixel-panel-gold anime-speedlines anim-pop tv-intro-stage">
+          <div className="comic-stamp" style={{ background: '#ffcc33', color: '#04070f', fontSize: '1.4rem', marginBottom: 16, textShadow: 'none' }}>
             🎯 CATEGORÍA DE LA SUBASTA (30 SEGUNDOS)
           </div>
 
-          <div className="comic-bubble" style={{ maxWidth: 820, margin: '0 auto 22px' }}>
-            <div style={{ fontSize: 'clamp(1.5rem, 3.5vw, 2.3rem)', color: '#04070f' }}>
+          <div className="comic-bubble" style={{ maxWidth: 1120, width: '100%', margin: '0 auto 28px', padding: '24px 36px' }}>
+            <div style={{ fontSize: 'clamp(2rem, 3.8vw, 3.6rem)', color: '#04070f', lineHeight: 1.15 }}>
               “{state.category.title}”
             </div>
-            <div style={{ fontSize: '0.95rem', color: '#475569', marginTop: 4 }}>
+            <div style={{ fontSize: 'clamp(1.05rem, 1.5vw, 1.35rem)', color: '#475569', marginTop: 8 }}>
               Ejemplo: {state.category.example}
             </div>
           </div>
@@ -70,56 +70,59 @@ export const SubastaTv: React.FC<SubastaTvProps> = ({
               display: 'inline-flex',
               flexDirection: 'column',
               alignItems: 'center',
-              padding: '16px 34px',
-              background: 'rgba(4, 10, 22, 0.9)',
-              border: `4px solid ${leadingMeta.kimonoHex}`,
-              borderRadius: 14,
-              marginBottom: 22,
-              boxShadow: '6px 6px 0 #04070f',
+              padding: '22px 52px',
+              background: 'rgba(4, 10, 22, 0.92)',
+              border: `5px solid ${leadingMeta.kimonoHex}`,
+              borderRadius: 16,
+              marginBottom: 26,
+              boxShadow: '8px 8px 0 #04070f',
             }}
           >
-            <div style={{ fontSize: '0.85rem', color: leadingMeta.accent, fontWeight: 900, letterSpacing: '0.1em' }}>
+            <div style={{ fontSize: '1.05rem', color: leadingMeta.accent, fontWeight: 900, letterSpacing: '0.1em' }}>
               PUJA ACTUAL DE {leadingMeta.emoji} {leadingMeta.name}
             </div>
-            <div className="comic-hero-title" style={{ fontSize: '4.6rem', lineHeight: 1 }}>
+            <div className="comic-hero-title" style={{ fontSize: 'clamp(5.2rem, 9vw, 8rem)', lineHeight: 1 }}>
               {state.currentBid}
             </div>
-            <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', fontWeight: 700 }}>
+            <div style={{ fontSize: '1rem', color: 'var(--text-muted)', fontWeight: 800 }}>
               BOTE EN JUEGO: {state.currentBid * 50} PTS
             </div>
           </div>
 
-          <div style={{ marginBottom: 18 }}>
-            <span className="comic-stamp" style={{ background: turnMeta.kimonoHex, color: '#fff', fontSize: '1.25rem' }}>
+          <div style={{ marginBottom: 22 }}>
+            <span className="comic-stamp" style={{ background: turnMeta.kimonoHex, color: '#fff', fontSize: '1.45rem' }}>
               📣 DECIDE {turnMeta.emoji} {turnMeta.name}: ¿SUBÍS LA PUJA O OS PLANTÁIS?
             </span>
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'center', gap: 14, flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', justifyContent: 'center', gap: 18, flexWrap: 'wrap' }}>
             <button
               type="button"
               className="arcade-btn arcade-btn-green arcade-btn-lg"
+              style={{ padding: '18px 32px' }}
               onClick={() => onSubastaAction('bid_1')}
             >
-              <span className="font-comic" style={{ fontSize: '1.8rem' }}>
+              <span className="font-comic" style={{ fontSize: '2.1rem' }}>
                 ⬆️ SUBIR A {state.currentBid + 1}
               </span>
             </button>
             <button
               type="button"
               className="arcade-btn arcade-btn-gold arcade-btn-lg"
+              style={{ padding: '18px 32px' }}
               onClick={() => onSubastaAction('bid_2')}
             >
-              <span className="font-comic" style={{ fontSize: '1.8rem' }}>
+              <span className="font-comic" style={{ fontSize: '2.1rem' }}>
                 🔥 SUBIR A {state.currentBid + 2}
               </span>
             </button>
             <button
               type="button"
               className="arcade-btn arcade-btn-red arcade-btn-lg"
+              style={{ padding: '18px 32px' }}
               onClick={() => onSubastaAction('pass')}
             >
-              <span className="font-comic" style={{ fontSize: '1.8rem' }}>
+              <span className="font-comic" style={{ fontSize: '2.1rem' }}>
                 ✋ ¡ME PLANTO! QUE LO DEMUESTREN
               </span>
             </button>
@@ -136,7 +139,7 @@ export const SubastaTv: React.FC<SubastaTvProps> = ({
     const pct = Math.min(100, Math.round((state.achievedCount / Math.max(1, state.currentBid)) * 100));
 
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+      <div className="tv-stage-fill">
         <TeamScoreBanner
           teamScores={state.teamScores}
           activeTeam={state.leadingTeam}
@@ -145,29 +148,31 @@ export const SubastaTv: React.FC<SubastaTvProps> = ({
 
         <div
           className={`pixel-panel anime-speedlines ${state.leadingTeam === 'fuego' ? 'pixel-panel-red' : 'pixel-panel-cyan'}`}
-          style={{ textAlign: 'center', padding: '24px 20px' }}
+          style={{ textAlign: 'center', padding: '26px 32px', flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}
         >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 12 }}>
-            <span className="comic-stamp" style={{ background: leadingMeta.kimonoHex, color: '#fff', fontSize: '1.2rem' }}>
-              🗣️ ¡HABLA {leadingMeta.emoji} {leadingMeta.name}!
-            </span>
-            <span className="pixel-badge" style={{ color: 'var(--gold)', fontSize: '0.95rem' }}>
-              CATEGORÍA: {state.category.title.toUpperCase()}
-            </span>
+          <div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 14 }}>
+              <span className="comic-stamp" style={{ background: leadingMeta.kimonoHex, color: '#fff', fontSize: '1.4rem' }}>
+                🗣️ ¡HABLA {leadingMeta.emoji} {leadingMeta.name}!
+              </span>
+              <span className="pixel-badge" style={{ color: 'var(--gold)', fontSize: '1.2rem', padding: '7px 16px' }}>
+                CATEGORÍA: {state.category.title.toUpperCase()}
+              </span>
+            </div>
+
+            <CountdownBar endsAt={state.phaseEndsAt} totalSeconds={totalSeconds} playTicks onExpire={onNext} />
           </div>
 
-          <CountdownBar endsAt={state.phaseEndsAt} totalSeconds={totalSeconds} playTicks onExpire={onNext} />
-
           {/* Contador gigante de respuestas */}
-          <div style={{ margin: '20px 0 14px' }}>
-            <div className="comic-hero-title" style={{ fontSize: 'clamp(4rem, 9vw, 6.2rem)' }}>
+          <div style={{ margin: '18px 0' }}>
+            <div className="comic-hero-title" style={{ fontSize: 'clamp(5rem, 10vw, 8.5rem)' }}>
               {state.achievedCount} / {state.currentBid}
             </div>
             <div
               style={{
-                maxWidth: 520,
-                height: 22,
-                margin: '8px auto 0',
+                maxWidth: 820,
+                height: 30,
+                margin: '10px auto 0',
                 background: '#040914',
                 border: '3px solid #fff',
                 transform: 'skewX(-12deg)',
@@ -186,36 +191,36 @@ export const SubastaTv: React.FC<SubastaTvProps> = ({
           </div>
 
           {/* Botones gigantes de conteo para el anfitrión */}
-          <div style={{ display: 'flex', justifyContent: 'center', gap: 14, flexWrap: 'wrap', marginBottom: 20 }}>
+          <div style={{ display: 'flex', justifyContent: 'center', gap: 16, flexWrap: 'wrap', marginBottom: 16 }}>
             <button
               type="button"
               className="arcade-btn arcade-btn-green arcade-btn-lg"
-              style={{ minWidth: 260 }}
+              style={{ minWidth: 320, padding: '20px 36px' }}
               onClick={() => onSubastaAction('count_up')}
             >
-              <span className="font-comic" style={{ fontSize: '2rem' }}>
+              <span className="font-comic" style={{ fontSize: '2.4rem' }}>
                 ✅ +1 VÁLIDA
               </span>
             </button>
             <button
               type="button"
-              className="arcade-btn arcade-btn-dark"
+              className="arcade-btn arcade-btn-dark arcade-btn-lg"
               disabled={state.achievedCount <= 0}
               onClick={() => onSubastaAction('count_down')}
             >
-              <span>↩ -1</span>
+              <span className="font-comic" style={{ fontSize: '1.8rem' }}>↩ -1</span>
             </button>
             <button
               type="button"
-              className="arcade-btn arcade-btn-red"
+              className="arcade-btn arcade-btn-red arcade-btn-lg"
               onClick={onNext}
             >
-              <span>⏹ FINALIZAR TIEMPO</span>
+              <span className="font-comic" style={{ fontSize: '1.8rem' }}>⏹ FINALIZAR</span>
             </button>
           </div>
 
           {/* Avatares del Dojo respondiendo con su kimono */}
-          <div style={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: 12 }}>
+          <div style={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: 18 }}>
             {bidderMembers.map((p) => (
               <div key={p.id} className="arena-fighter-stage" style={{ '--fighter-color': leadingMeta.kimonoHex } as React.CSSProperties}>
                 <PixelAvatar
@@ -223,10 +228,10 @@ export const SubastaTv: React.FC<SubastaTvProps> = ({
                   avatarUrl={p.avatar_url}
                   characterId={p.character_id}
                   color={leadingMeta.kimonoHex}
-                  size="md"
+                  size={bidderMembers.length <= 5 ? 'lg' : 'md'}
                   bounce
                 />
-                <div className="fighter-name-3d-overlay" style={{ fontSize: '1.8rem', marginTop: -28 }}>
+                <div className="fighter-name-3d-overlay" style={{ fontSize: '2.2rem', marginTop: -32 }}>
                   {p.name}
                 </div>
               </div>
@@ -246,7 +251,7 @@ export const SubastaTv: React.FC<SubastaTvProps> = ({
       .filter(Boolean) as Player[];
 
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+      <div className="tv-stage-fill">
         <TeamScoreBanner
           teamScores={state.teamScores}
           activeTeam={out.winnerTeam}
@@ -254,16 +259,15 @@ export const SubastaTv: React.FC<SubastaTvProps> = ({
         />
 
         <div
-          className={`pixel-panel anime-speedlines anim-pop ${out.succeeded ? 'pixel-panel-green' : 'pixel-panel-red'}`}
-          style={{ textAlign: 'center', padding: '30px 20px' }}
+          className={`pixel-panel anime-speedlines anim-pop tv-intro-stage ${out.succeeded ? 'pixel-panel-green' : 'pixel-panel-red'}`}
         >
           <div
             className="comic-stamp"
             style={{
               background: out.succeeded ? '#00e694' : '#ff2a55',
               color: out.succeeded ? '#032117' : '#fff',
-              fontSize: '1.3rem',
-              marginBottom: 10,
+              fontSize: '1.45rem',
+              marginBottom: 14,
               textShadow: out.succeeded ? 'none' : undefined,
             }}
           >
@@ -272,11 +276,11 @@ export const SubastaTv: React.FC<SubastaTvProps> = ({
               : `💥 ¡${bidMeta.name} SE QUEDÓ EN ${out.achieved}/${out.targetBid}!`}
           </div>
 
-          <div className="comic-hero-title" style={{ fontSize: 'clamp(2.4rem, 6vw, 4.2rem)', marginBottom: 16 }}>
+          <div className="comic-hero-title" style={{ fontSize: 'clamp(3rem, 6.5vw, 5.2rem)', marginBottom: 22 }}>
             +{out.pointsAwarded} PTS PARA {winMeta.emoji} {winMeta.name}!
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: 14, marginBottom: 24 }}>
+          <div style={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: 20, marginBottom: 30 }}>
             {winMembers.map((p) => (
               <div key={p.id} className="arena-fighter-stage" style={{ '--fighter-color': winMeta.kimonoHex } as React.CSSProperties}>
                 <PixelAvatar
@@ -284,19 +288,19 @@ export const SubastaTv: React.FC<SubastaTvProps> = ({
                   avatarUrl={p.avatar_url}
                   characterId={p.character_id}
                   color={winMeta.kimonoHex}
-                  size="lg"
+                  size={winMembers.length <= 5 ? 'xl' : 'lg'}
                   crown
                   bounce
                 />
-                <div className="fighter-name-3d-overlay" style={{ fontSize: '2.1rem', marginTop: -32 }}>
+                <div className="fighter-name-3d-overlay" style={{ fontSize: '2.5rem', marginTop: -36 }}>
                   {p.name}
                 </div>
               </div>
             ))}
           </div>
 
-          <button className="arcade-btn arcade-btn-gold arcade-btn-lg" onClick={onNext}>
-            <span className="font-comic" style={{ fontSize: '1.85rem' }}>
+          <button className="arcade-btn arcade-btn-gold arcade-btn-lg" style={{ padding: '20px 40px' }} onClick={onNext}>
+            <span className="font-comic" style={{ fontSize: '2.2rem' }}>
               {state.round < state.totalRounds ? 'SIGUIENTE SUBASTA ▶' : 'VER DOJO CAMPEÓN 🏆'}
             </span>
           </button>
@@ -314,18 +318,18 @@ export const SubastaTv: React.FC<SubastaTvProps> = ({
     .filter(Boolean) as Player[];
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+    <div className="tv-stage-fill">
       <TeamScoreBanner teamScores={state.teamScores} centerLabel="FINAL" />
 
-      <div className="pixel-panel pixel-panel-gold anime-speedlines anim-pop" style={{ textAlign: 'center', padding: '32px 20px' }}>
-        <div className="comic-stamp" style={{ background: '#ffcc33', color: '#04070f', fontSize: '1.3rem', marginBottom: 10, textShadow: 'none' }}>
+      <div className="pixel-panel pixel-panel-gold anime-speedlines anim-pop tv-intro-stage">
+        <div className="comic-stamp" style={{ background: '#ffcc33', color: '#04070f', fontSize: '1.45rem', marginBottom: 14, textShadow: 'none' }}>
           🏆 {tie ? '¡EMPATE ÉPICO! (+200 PTS A TODOS)' : '¡CAMPEONES DE LA SUBASTA! (+300 PTS CADA UNO)'}
         </div>
-        <div className="comic-hero-title" style={{ fontSize: 'clamp(2.8rem, 7vw, 4.8rem)', marginBottom: 20 }}>
+        <div className="comic-hero-title" style={{ fontSize: 'clamp(3.4rem, 7.5vw, 5.8rem)', marginBottom: 24 }}>
           {tie ? '¡EMPATE DE DOJOS!' : `${winnerMeta.emoji} ¡GANA ${winnerMeta.name}!`}
         </div>
 
-        <div style={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: 16, marginBottom: 24 }}>
+        <div style={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: 24, marginBottom: 30 }}>
           {winningMembers.map((p) => {
             const c = tie
               ? state.teams.fuego.includes(p.id)
@@ -339,12 +343,12 @@ export const SubastaTv: React.FC<SubastaTvProps> = ({
                   avatarUrl={p.avatar_url}
                   characterId={p.character_id}
                   color={c}
-                  size="lg"
+                  size={winningMembers.length <= 5 ? 'xl' : 'lg'}
                   variant="hero"
                   crown
                   bounce
                 />
-                <div className="fighter-name-3d-overlay" style={{ fontSize: '2.3rem', marginTop: -36 }}>
+                <div className="fighter-name-3d-overlay" style={{ fontSize: '2.7rem', marginTop: -38 }}>
                   {p.name}
                 </div>
               </div>
@@ -352,8 +356,8 @@ export const SubastaTv: React.FC<SubastaTvProps> = ({
           })}
         </div>
 
-        <button className="arcade-btn arcade-btn-gold arcade-btn-lg" onClick={onNext}>
-          <span className="font-comic" style={{ fontSize: '1.85rem' }}>
+        <button className="arcade-btn arcade-btn-gold arcade-btn-lg" style={{ padding: '20px 40px' }} onClick={onNext}>
+          <span className="font-comic" style={{ fontSize: '2.2rem' }}>
             CONTINUAR A LA GALA 🏆
           </span>
         </button>

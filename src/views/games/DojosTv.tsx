@@ -70,7 +70,7 @@ export const DojosTv: React.FC<DojosTvProps> = ({
 
   if (state.phase === 'ready') {
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+      <div className="tv-stage-fill">
         <TeamScoreBanner
           teamScores={state.teamScores}
           activeTeam={state.activeTeam}
@@ -78,20 +78,19 @@ export const DojosTv: React.FC<DojosTvProps> = ({
         />
 
         <div
-          className={`pixel-panel anime-speedlines anim-pop ${state.activeTeam === 'fuego' ? 'pixel-panel-red' : 'pixel-panel-cyan'}`}
-          style={{ textAlign: 'center', padding: '32px 24px' }}
+          className={`pixel-panel anime-speedlines anim-pop tv-intro-stage ${state.activeTeam === 'fuego' ? 'pixel-panel-red' : 'pixel-panel-cyan'}`}
         >
-          <div style={{ display: 'flex', justifyContent: 'center', gap: 12, flexWrap: 'wrap', marginBottom: 14 }}>
-            <span className="comic-stamp" style={{ background: activeMeta.kimonoHex, color: '#fff', fontSize: '1.2rem' }}>
+          <div style={{ display: 'flex', justifyContent: 'center', gap: 14, flexWrap: 'wrap', marginBottom: 18 }}>
+            <span className="comic-stamp" style={{ background: activeMeta.kimonoHex, color: '#fff', fontSize: '1.4rem' }}>
               {activeMeta.emoji} ATACA {activeMeta.name}
             </span>
-            <span className="comic-stamp" style={{ background: styleInfo.color, color: styleInfo.color === '#ff2a55' ? '#fff' : '#04070f', fontSize: '1.2rem', textShadow: styleInfo.color === '#ff2a55' ? undefined : 'none' }}>
+            <span className="comic-stamp" style={{ background: styleInfo.color, color: styleInfo.color === '#ff2a55' ? '#fff' : '#04070f', fontSize: '1.4rem', textShadow: styleInfo.color === '#ff2a55' ? undefined : 'none' }}>
               {styleInfo.badge}
             </span>
           </div>
 
           {speaker && (
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginBottom: 16, '--fighter-color': activeMeta.kimonoHex } as React.CSSProperties}>
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginBottom: 20, '--fighter-color': activeMeta.kimonoHex } as React.CSSProperties}>
               <PixelAvatar
                 name={speaker.name}
                 avatarUrl={speaker.avatar_url}
@@ -101,19 +100,19 @@ export const DojosTv: React.FC<DojosTvProps> = ({
                 variant="hero"
                 bounce
               />
-              <div className="fighter-name-3d-overlay" style={{ fontSize: '3.8rem', marginTop: -44 }}>
+              <div className="fighter-name-3d-overlay" style={{ fontSize: '4.2rem', marginTop: -44 }}>
                 {speaker.name}
               </div>
             </div>
           )}
 
-          <div className="comic-bubble" style={{ maxWidth: 760, margin: '0 auto 24px', fontSize: '1.25rem' }}>
+          <div className="comic-bubble" style={{ maxWidth: 1000, width: '100%', margin: '0 auto 28px', fontSize: 'clamp(1.45rem, 2.3vw, 2.1rem)', padding: '20px 28px' }}>
             <div>{styleInfo.title}</div>
-            <div style={{ fontSize: '0.96rem', color: '#334155', marginTop: 4 }}>{styleInfo.rule}</div>
+            <div style={{ fontSize: 'clamp(1rem, 1.4vw, 1.25rem)', color: '#334155', marginTop: 6 }}>{styleInfo.rule}</div>
           </div>
 
-          <button className="arcade-btn arcade-btn-gold arcade-btn-lg" onClick={onNext}>
-            <span className="font-comic" style={{ fontSize: '2rem' }}>
+          <button className="arcade-btn arcade-btn-gold arcade-btn-lg" style={{ padding: '20px 40px' }} onClick={onNext}>
+            <span className="font-comic" style={{ fontSize: '2.3rem' }}>
               ⏱️ ¡ARRANCAR CRONÓMETRO (60S)! ▶
             </span>
           </button>
@@ -124,52 +123,58 @@ export const DojosTv: React.FC<DojosTvProps> = ({
 
   if (state.phase === 'turn') {
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+      <div className="tv-stage-fill">
         <TeamScoreBanner
           teamScores={state.teamScores}
           activeTeam={state.activeTeam}
           centerLabel={`TURNO ${state.turnIndex + 1}/${state.totalTurns}`}
         />
 
-        <div className={`pixel-panel anime-speedlines ${state.activeTeam === 'fuego' ? 'pixel-panel-red' : 'pixel-panel-cyan'}`}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 14 }}>
-            <span className="comic-stamp" style={{ background: styleInfo.color, color: styleInfo.color === '#ff2a55' ? '#fff' : '#04070f', fontSize: '1.2rem', textShadow: styleInfo.color === '#ff2a55' ? undefined : 'none' }}>
-              {styleInfo.badge} · {styleInfo.title}
-            </span>
-            <span className="comic-stamp" style={{ background: '#00e694', color: '#032117', fontSize: '1.35rem', textShadow: 'none' }}>
-              +{state.turnPoints} EN ESTE TURNO
-            </span>
-          </div>
-
-          <CountdownBar endsAt={state.phaseEndsAt} totalSeconds={totalSeconds} playTicks onExpire={onNext} />
-
-          {state.lastFoulNotice && (
-            <div
-              className="anim-alarm"
-              style={{
-                marginTop: 14,
-                padding: '10px 16px',
-                background: 'rgba(255, 42, 85, 0.28)',
-                border: '3px solid #ff2a55',
-                borderRadius: 8,
-                textAlign: 'center',
-                fontWeight: 900,
-                fontSize: '1.15rem',
-                color: '#fff',
-              }}
-            >
-              🚨 {state.lastFoulNotice}
+        <div
+          className={`pixel-panel anime-speedlines ${state.activeTeam === 'fuego' ? 'pixel-panel-red' : 'pixel-panel-cyan'}`}
+          style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', padding: '26px 32px' }}
+        >
+          <div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 16 }}>
+              <span className="comic-stamp" style={{ background: styleInfo.color, color: styleInfo.color === '#ff2a55' ? '#fff' : '#04070f', fontSize: '1.35rem', textShadow: styleInfo.color === '#ff2a55' ? undefined : 'none' }}>
+                {styleInfo.badge} · {styleInfo.title}
+              </span>
+              <span className="comic-stamp" style={{ background: '#00e694', color: '#032117', fontSize: '1.6rem', textShadow: 'none' }}>
+                +{state.turnPoints} EN ESTE TURNO
+              </span>
             </div>
-          )}
+
+            <CountdownBar endsAt={state.phaseEndsAt} totalSeconds={totalSeconds} playTicks onExpire={onNext} />
+
+            {state.lastFoulNotice && (
+              <div
+                className="anim-alarm"
+                style={{
+                  marginTop: 16,
+                  padding: '12px 20px',
+                  background: 'rgba(255, 42, 85, 0.28)',
+                  border: '3px solid #ff2a55',
+                  borderRadius: 10,
+                  textAlign: 'center',
+                  fontWeight: 900,
+                  fontSize: '1.35rem',
+                  color: '#fff',
+                }}
+              >
+                🚨 {state.lastFoulNotice}
+              </div>
+            )}
+          </div>
 
           <div
             style={{
               display: 'flex',
               alignItems: 'center',
-              justifyContent: 'space-around',
+              justifyContent: 'space-evenly',
               flexWrap: 'wrap',
-              gap: 24,
-              marginTop: 22,
+              gap: 32,
+              margin: '24px 0',
+              flex: 1,
             }}
           >
             {speaker && (
@@ -183,42 +188,42 @@ export const DojosTv: React.FC<DojosTvProps> = ({
                   variant="hero"
                   bounce
                 />
-                <div className="fighter-name-3d-overlay" style={{ fontSize: '3.4rem', marginTop: -44 }}>
+                <div className="fighter-name-3d-overlay" style={{ fontSize: '4.1rem', marginTop: -44 }}>
                   {speaker.name}
                 </div>
               </div>
             )}
 
-            <div style={{ maxWidth: 500, textAlign: 'center' }}>
-              <div className="font-comic pixel-title-glow" style={{ fontSize: '2.4rem', marginBottom: 10 }}>
+            <div style={{ maxWidth: 680, textAlign: 'center' }}>
+              <div className="font-comic pixel-title-glow" style={{ fontSize: 'clamp(2.8rem, 4.5vw, 4.2rem)', marginBottom: 14 }}>
                 🗣️ ¡ADIVINAD, {activeMeta.name}!
               </div>
-              <p className="font-body" style={{ fontSize: '1.08rem', color: '#fff', fontWeight: 700, marginBottom: 18 }}>
+              <p className="font-body" style={{ fontSize: 'clamp(1.2rem, 1.8vw, 1.55rem)', color: '#fff', fontWeight: 700, marginBottom: 26, lineHeight: 1.45 }}>
                 {speaker?.name} ve la palabra en su móvil. ¡{rivalMeta.name} vigila las palabras prohibidas desde sus teléfonos!
               </p>
 
               {/* Controles de respaldo en TV por si el anfitrión quiere marcar los puntos */}
-              <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', gap: 14, justifyContent: 'center', flexWrap: 'wrap' }}>
                 <button
                   type="button"
-                  className="arcade-btn arcade-btn-green"
+                  className="arcade-btn arcade-btn-green arcade-btn-lg"
                   onClick={() => onDojoAction('hit', 'TV')}
                 >
-                  <span>✅ +1 ACERTADA</span>
+                  <span className="font-comic" style={{ fontSize: '1.85rem' }}>✅ +1 ACERTADA</span>
                 </button>
                 <button
                   type="button"
-                  className="arcade-btn arcade-btn-dark"
+                  className="arcade-btn arcade-btn-dark arcade-btn-lg"
                   onClick={() => onDojoAction('skip', 'TV')}
                 >
-                  <span>⏭ PASAR</span>
+                  <span className="font-comic" style={{ fontSize: '1.85rem' }}>⏭ PASAR</span>
                 </button>
                 <button
                   type="button"
-                  className="arcade-btn arcade-btn-red"
+                  className="arcade-btn arcade-btn-red arcade-btn-lg"
                   onClick={() => onDojoAction('foul', 'Árbitro TV')}
                 >
-                  <span>🚨 FALTA (-1)</span>
+                  <span className="font-comic" style={{ fontSize: '1.85rem' }}>🚨 FALTA (-1)</span>
                 </button>
               </div>
             </div>
@@ -236,28 +241,28 @@ export const DojosTv: React.FC<DojosTvProps> = ({
 
   if (state.phase === 'turn_summary') {
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+      <div className="tv-stage-fill">
         <TeamScoreBanner
           teamScores={state.teamScores}
           activeTeam={state.activeTeam}
           centerLabel={`FIN TURNO ${state.turnIndex + 1}/${state.totalTurns}`}
         />
 
-        <div className="pixel-panel pixel-panel-gold anime-speedlines anim-pop" style={{ textAlign: 'center', padding: '26px 20px' }}>
-          <div className="comic-hero-title" style={{ fontSize: 'clamp(2.4rem, 6vw, 3.8rem)', marginBottom: 10 }}>
+        <div className="pixel-panel pixel-panel-gold anime-speedlines anim-pop tv-intro-stage">
+          <div className="comic-hero-title" style={{ fontSize: 'clamp(3rem, 6.5vw, 5rem)', marginBottom: 14 }}>
             {state.turnPoints > 0 ? `+${state.turnPoints} PUNTOS PARA ${activeMeta.name}!` : `0 PUNTOS PARA ${activeMeta.name}`}
           </div>
 
           {state.turnLog.length > 0 && (
-            <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 10, margin: '18px 0 24px' }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 12, margin: '22px 0 32px', maxWidth: 1100 }}>
               {state.turnLog.map((item, idx) => (
                 <div
                   key={`${item.word}_${idx}`}
                   className="pixel-badge"
                   style={{
                     color: item.outcome === 'hit' ? 'var(--green)' : item.outcome === 'foul' ? 'var(--red)' : 'var(--text-muted)',
-                    padding: '7px 14px',
-                    fontSize: '0.88rem',
+                    padding: '10px 18px',
+                    fontSize: '1.1rem',
                   }}
                 >
                   {item.outcome === 'hit' ? '✅' : item.outcome === 'foul' ? '🚨' : '⏭'} {item.word}
@@ -266,8 +271,8 @@ export const DojosTv: React.FC<DojosTvProps> = ({
             </div>
           )}
 
-          <button className="arcade-btn arcade-btn-green arcade-btn-lg" onClick={onNext}>
-            <span className="font-comic" style={{ fontSize: '1.85rem' }}>
+          <button className="arcade-btn arcade-btn-green arcade-btn-lg" style={{ padding: '20px 40px' }} onClick={onNext}>
+            <span className="font-comic" style={{ fontSize: '2.2rem' }}>
               {state.turnIndex + 1 < state.totalTurns ? 'SIGUIENTE TURNO ▶' : 'VER DOJO CAMPEÓN 🏆'}
             </span>
           </button>
@@ -285,18 +290,18 @@ export const DojosTv: React.FC<DojosTvProps> = ({
     .filter(Boolean) as Player[];
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+    <div className="tv-stage-fill">
       <TeamScoreBanner teamScores={state.teamScores} centerLabel="FINAL" />
 
-      <div className="pixel-panel pixel-panel-gold anime-speedlines anim-pop" style={{ textAlign: 'center', padding: '32px 20px' }}>
-        <div className="comic-stamp" style={{ background: '#ffcc33', color: '#04070f', fontSize: '1.3rem', marginBottom: 10, textShadow: 'none' }}>
+      <div className="pixel-panel pixel-panel-gold anime-speedlines anim-pop tv-intro-stage">
+        <div className="comic-stamp" style={{ background: '#ffcc33', color: '#04070f', fontSize: '1.45rem', marginBottom: 14, textShadow: 'none' }}>
           🏆 {tie ? '¡EMPATE ÉPICO! (+200 PTS A TODOS)' : `¡VICTORIA TOTAL! (+300 PTS A CADA MIEMBRO)`}
         </div>
-        <div className="comic-hero-title" style={{ fontSize: 'clamp(2.8rem, 7vw, 4.8rem)', marginBottom: 20 }}>
+        <div className="comic-hero-title" style={{ fontSize: 'clamp(3.4rem, 7.5vw, 5.8rem)', marginBottom: 24 }}>
           {tie ? '¡EMPATE DE DOJOS!' : `${winnerMeta.emoji} ¡GANA ${winnerMeta.name}!`}
         </div>
 
-        <div style={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: 16, marginBottom: 24 }}>
+        <div style={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: 24, marginBottom: 30 }}>
           {winningMembers.map((p) => {
             const c = tie
               ? state.teams.fuego.includes(p.id)
@@ -310,12 +315,12 @@ export const DojosTv: React.FC<DojosTvProps> = ({
                   avatarUrl={p.avatar_url}
                   characterId={p.character_id}
                   color={c}
-                  size="lg"
+                  size={winningMembers.length <= 5 ? 'xl' : 'lg'}
                   variant="hero"
                   crown
                   bounce
                 />
-                <div className="fighter-name-3d-overlay" style={{ fontSize: '2.3rem', marginTop: -36 }}>
+                <div className="fighter-name-3d-overlay" style={{ fontSize: '2.7rem', marginTop: -38 }}>
                   {p.name}
                 </div>
               </div>
@@ -323,8 +328,8 @@ export const DojosTv: React.FC<DojosTvProps> = ({
           })}
         </div>
 
-        <button className="arcade-btn arcade-btn-gold arcade-btn-lg" onClick={onNext}>
-          <span className="font-comic" style={{ fontSize: '1.85rem' }}>
+        <button className="arcade-btn arcade-btn-gold arcade-btn-lg" style={{ padding: '20px 40px' }} onClick={onNext}>
+          <span className="font-comic" style={{ fontSize: '2.2rem' }}>
             CONTINUAR A LA GALA 🏆
           </span>
         </button>

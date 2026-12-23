@@ -1634,7 +1634,7 @@ export const HostTvView: React.FC<HostTvViewProps> = ({
           ESTADO 3: GALA FINAL DE CAMPEONES
          ========================================================== */}
       {room.status === 'final' && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+        <div className="tv-stage-fill">
           <div className="pixel-panel pixel-panel-gold anime-speedlines anim-pop" style={{ textAlign: 'center', padding: '32px 20px' }}>
             <div className="comic-stamp" style={{ background: '#ffcc33', color: '#04070f', fontSize: '1.2rem', marginBottom: 10, textShadow: 'none' }}>
               🎄 ¡GRAN FINAL DE NOCHEBUENA!
