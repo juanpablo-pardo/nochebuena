@@ -300,10 +300,12 @@ export interface FinalAward {
 export interface RoomSettings {
   speed: SpeedPreset;
   impostorRounds: number;
-  impostorCount: 1 | 2;
+  impostorCount: 1 | 2 | 3 | 4;
   torneoRounds: number;
   torneoVariant: TorneoVariant;
   verdadRounds: number;
+  dojosTurns?: number;
+  subastaRounds?: number;
 }
 
 export type ActiveGameState =
@@ -346,9 +348,11 @@ export const EMPTY_STATS: PlayerStats = {
 
 export const DEFAULT_SETTINGS: RoomSettings = {
   speed: 'normal',
-  impostorRounds: 4,
+  impostorRounds: 5,
   impostorCount: 1,
   torneoRounds: 5,
   torneoVariant: 'familiar',
-  verdadRounds: 4,
+  verdadRounds: 5,
+  dojosTurns: 5,
+  subastaRounds: 5,
 };

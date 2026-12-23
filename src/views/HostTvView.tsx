@@ -72,6 +72,12 @@ export const HostTvView: React.FC<HostTvViewProps> = ({
   const [muted, setMuted] = useState(sound.isMuted());
   const [musicOn, setMusicOn] = useState(sound.isMusicPlaying());
   const [showConfig, setShowConfig] = useState(false);
+  const [pendingLaunch, setPendingLaunch] = useState<{
+    mode: PlayMode;
+    variant?: TorneoVariant;
+  } | null>(null);
+  const [modalRounds, setModalRounds] = useState<number>(5);
+  const [modalImpostors, setModalImpostors] = useState<1 | 2 | 3 | 4>(1);
   const [busy, setBusy] = useState(false);
 
   const roomRef = useRef<Room>(room);
@@ -309,14 +315,14 @@ export const HostTvView: React.FC<HostTvViewProps> = ({
     }
 
     if (gameId === 'dojos') {
-      const state = createDojosGame(currentPlayers, 2);
+      const state = createDojosGame(currentPlayers, baseState.settings.dojosTurns || 5);
       return { nextActive: state, usedIds, usedProtas };
     }
 
     if (gameId === 'subasta') {
       const { state, usedId } = createSubastaGame(
         currentPlayers,
-        Math.max(3, baseState.settings.torneoRounds),
+        baseState.settings.subastaRounds || 5,
         usedIds
       );
       usedIds.push(usedId);
@@ -335,9 +341,36 @@ export const HostTvView: React.FC<HostTvViewProps> = ({
     return { nextActive: state, usedIds, usedProtas };
   };
 
-  const startPlayMode = async (mode: PlayMode, overrideTorneoVariant?: TorneoVariant) => {
+  const openLaunchModal = (mode: PlayMode, variant?: TorneoVariant) => {
+    if (players.length < 2 || busy) return;
+    sound.playClick();
+    const currentRounds =
+      mode === 'impostor'
+        ? settings.impostorRounds
+        : mode === 'torneo'
+          ? settings.torneoRounds
+          : mode === 'verdad'
+            ? settings.verdadRounds
+            : mode === 'dojos'
+              ? settings.dojosTurns || 5
+              : mode === 'subasta'
+                ? settings.subastaRounds || 5
+                : settings.torneoRounds;
+    const validPreset = [5, 10, 20, 30, 50].includes(currentRounds) ? currentRounds : 5;
+    setModalRounds(validPreset);
+    setModalImpostors(settings.impostorCount || 1);
+    setPendingLaunch({ mode, variant });
+  };
+
+  const startPlayMode = async (
+    mode: PlayMode,
+    overrideTorneoVariant?: TorneoVariant,
+    overrideRounds?: number,
+    overrideImpostorCount?: 1 | 2 | 3 | 4
+  ) => {
     if (players.length < 2) return;
     setBusy(true);
+    setPendingLaunch(null);
     sound.stopLobbyMusic();
     setMusicOn(false);
     sound.playFanfare();
@@ -347,12 +380,33 @@ export const HostTvView: React.FC<HostTvViewProps> = ({
       const queue: GameId[] = isShow ? ['torneo', 'impostor', 'verdad'] : [mode];
       const firstGame = queue[0];
 
-      const effectiveState: RoomState = overrideTorneoVariant
-        ? {
-            ...room.state,
-            settings: { ...room.state.settings, torneoVariant: overrideTorneoVariant },
-          }
-        : room.state;
+      const nextSettings: RoomSettings = {
+        ...room.state.settings,
+        ...(overrideTorneoVariant ? { torneoVariant: overrideTorneoVariant } : {}),
+        ...(overrideImpostorCount ? { impostorCount: overrideImpostorCount } : {}),
+        ...(overrideRounds
+          ? isShow
+            ? {
+                impostorRounds: overrideRounds,
+                torneoRounds: overrideRounds,
+                verdadRounds: overrideRounds,
+              }
+            : mode === 'impostor'
+              ? { impostorRounds: overrideRounds }
+              : mode === 'torneo'
+                ? { torneoRounds: overrideRounds }
+                : mode === 'verdad'
+                  ? { verdadRounds: overrideRounds }
+                  : mode === 'dojos'
+                    ? { dojosTurns: overrideRounds }
+                    : { subastaRounds: overrideRounds }
+          : {}),
+      };
+
+      const effectiveState: RoomState = {
+        ...room.state,
+        settings: nextSettings,
+      };
 
       const { nextActive, usedIds, usedProtas } = buildGameRound(
         firstGame,
@@ -1371,7 +1425,7 @@ export const HostTvView: React.FC<HostTvViewProps> = ({
                 disabled={players.length < 2 || busy}
                 className="arcade-btn arcade-btn-gold arcade-btn-lg"
                 style={{ width: '100%', textAlign: 'left', justifyContent: 'flex-start' }}
-                onClick={() => startPlayMode('show', 'mix')}
+                onClick={() => openLaunchModal('show', 'mix')}
               >
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                   <span className="font-comic" style={{ fontSize: '1.55rem' }}>
@@ -1388,7 +1442,7 @@ export const HostTvView: React.FC<HostTvViewProps> = ({
                 disabled={players.length < 2 || busy}
                 className="arcade-btn arcade-btn-red"
                 style={{ width: '100%', textAlign: 'left', justifyContent: 'flex-start' }}
-                onClick={() => startPlayMode('impostor')}
+                onClick={() => openLaunchModal('impostor')}
               >
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                   <span>🕵️ 1. EL IMPOSTOR (CLÁSICO)</span>
@@ -1419,7 +1473,7 @@ export const HostTvView: React.FC<HostTvViewProps> = ({
                     disabled={players.length < 2 || busy}
                     className="arcade-btn arcade-btn-cyan arcade-btn-sm"
                     style={{ padding: '10px 6px', fontSize: '0.72rem' }}
-                    onClick={() => startPlayMode('torneo', 'familiar')}
+                    onClick={() => openLaunchModal('torneo', 'familiar')}
                   >
                     <span>👨‍👩‍👧‍👦 FAMILIAR</span>
                   </button>
@@ -1428,7 +1482,7 @@ export const HostTvView: React.FC<HostTvViewProps> = ({
                     disabled={players.length < 2 || busy}
                     className="arcade-btn arcade-btn-gold arcade-btn-sm"
                     style={{ padding: '10px 6px', fontSize: '0.72rem' }}
-                    onClick={() => startPlayMode('torneo', 'cultura')}
+                    onClick={() => openLaunchModal('torneo', 'cultura')}
                   >
                     <span>🧠 CULTURA</span>
                   </button>
@@ -1437,7 +1491,7 @@ export const HostTvView: React.FC<HostTvViewProps> = ({
                     disabled={players.length < 2 || busy}
                     className="arcade-btn arcade-btn-green arcade-btn-sm"
                     style={{ padding: '10px 6px', fontSize: '0.72rem' }}
-                    onClick={() => startPlayMode('torneo', 'mix')}
+                    onClick={() => openLaunchModal('torneo', 'mix')}
                   >
                     <span>🎲 MIX</span>
                   </button>
@@ -1449,7 +1503,7 @@ export const HostTvView: React.FC<HostTvViewProps> = ({
                 disabled={players.length < 2 || busy}
                 className="arcade-btn arcade-btn-purple"
                 style={{ width: '100%', textAlign: 'left', justifyContent: 'flex-start' }}
-                onClick={() => startPlayMode('verdad')}
+                onClick={() => openLaunchModal('verdad')}
               >
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                   <span>🎭 3. ¿VERDAD O TROLA?</span>
@@ -1480,7 +1534,7 @@ export const HostTvView: React.FC<HostTvViewProps> = ({
                     disabled={players.length < 2 || busy}
                     className="arcade-btn arcade-btn-red arcade-btn-sm"
                     style={{ padding: '10px 8px', flexDirection: 'column', gap: 2 }}
-                    onClick={() => startPlayMode('dojos')}
+                    onClick={() => openLaunchModal('dojos')}
                   >
                     <span>⚔️ GUERRA DE DOJOS</span>
                     <span style={{ fontSize: '0.62rem', fontFamily: 'var(--font-body)', textTransform: 'none', opacity: 0.9 }}>
@@ -1492,7 +1546,7 @@ export const HostTvView: React.FC<HostTvViewProps> = ({
                     disabled={players.length < 2 || busy}
                     className="arcade-btn arcade-btn-cyan arcade-btn-sm"
                     style={{ padding: '10px 8px', flexDirection: 'column', gap: 2 }}
-                    onClick={() => startPlayMode('subasta')}
+                    onClick={() => openLaunchModal('subasta')}
                   >
                     <span>🎯 SUBASTA RETOS</span>
                     <span style={{ fontSize: '0.62rem', fontFamily: 'var(--font-body)', textTransform: 'none', opacity: 0.9 }}>
@@ -1502,7 +1556,7 @@ export const HostTvView: React.FC<HostTvViewProps> = ({
                 </div>
               </div>
 
-              {/* Ajustes compactos */}
+              {/* Ajuste de velocidad en la lobby */}
               <div
                 style={{
                   marginTop: 4,
@@ -1511,60 +1565,27 @@ export const HostTvView: React.FC<HostTvViewProps> = ({
                   border: '2px solid var(--border-light)',
                   borderRadius: 6,
                   display: 'flex',
-                  flexDirection: 'column',
-                  gap: 8,
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  gap: 6,
                 }}
               >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>
-                  <span style={{ fontSize: '0.74rem', fontWeight: 700 }}>RITMO:</span>
-                  <div style={{ display: 'flex', gap: 6 }}>
-                    <button
-                      type="button"
-                      className={`arcade-btn arcade-btn-sm ${settings.speed === 'normal' ? 'arcade-btn-green' : 'arcade-btn-dark'}`}
-                      onClick={() => updateSettings({ speed: 'normal' })}
-                    >
-                      <span>NORMAL</span>
-                    </button>
-                    <button
-                      type="button"
-                      className={`arcade-btn arcade-btn-sm ${settings.speed === 'relaxed' ? 'arcade-btn-green' : 'arcade-btn-dark'}`}
-                      onClick={() => updateSettings({ speed: 'relaxed' })}
-                    >
-                      <span>RELAJADO</span>
-                    </button>
-                  </div>
-                </div>
-
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>
-                  <span style={{ fontSize: '0.74rem', fontWeight: 700 }}>IMPOSTORES / RONDAS:</span>
-                  <div style={{ display: 'flex', gap: 6 }}>
-                    {([1, 2] as const).map((n) => (
-                      <button
-                        key={n}
-                        type="button"
-                        className={`arcade-btn arcade-btn-sm ${settings.impostorCount === n ? 'arcade-btn-red' : 'arcade-btn-dark'}`}
-                        onClick={() => updateSettings({ impostorCount: n })}
-                      >
-                        <span>{n} IMP</span>
-                      </button>
-                    ))}
-                    {[3, 4, 5].map((n) => (
-                      <button
-                        key={n}
-                        type="button"
-                        className={`arcade-btn arcade-btn-sm ${settings.impostorRounds === n ? 'arcade-btn-gold' : 'arcade-btn-dark'}`}
-                        onClick={() =>
-                          updateSettings({
-                            impostorRounds: n,
-                            torneoRounds: n,
-                            verdadRounds: n,
-                          })
-                        }
-                      >
-                        <span>{n}R</span>
-                      </button>
-                    ))}
-                  </div>
+                <span style={{ fontSize: '0.74rem', fontWeight: 700 }}>RITMO:</span>
+                <div style={{ display: 'flex', gap: 6 }}>
+                  <button
+                    type="button"
+                    className={`arcade-btn arcade-btn-sm ${settings.speed === 'normal' ? 'arcade-btn-green' : 'arcade-btn-dark'}`}
+                    onClick={() => updateSettings({ speed: 'normal' })}
+                  >
+                    <span>NORMAL</span>
+                  </button>
+                  <button
+                    type="button"
+                    className={`arcade-btn arcade-btn-sm ${settings.speed === 'relaxed' ? 'arcade-btn-green' : 'arcade-btn-dark'}`}
+                    onClick={() => updateSettings({ speed: 'relaxed' })}
+                  >
+                    <span>RELAJADO</span>
+                  </button>
                 </div>
               </div>
             </div>
@@ -1776,6 +1797,140 @@ export const HostTvView: React.FC<HostTvViewProps> = ({
             >
               <span>🔄 NUEVA BATALLA DESDE 0</span>
             </button>
+          </div>
+        </div>
+      )}
+
+      {pendingLaunch && (
+        <div className="modal-backdrop" onClick={() => setPendingLaunch(null)}>
+          <div
+            className="modal-box pixel-panel pixel-panel-gold anime-speedlines anim-pop"
+            style={{ maxWidth: 620, padding: '28px 28px 24px', textAlign: 'center' }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="comic-stamp" style={{ background: '#ffcc33', color: '#04070f', fontSize: '1.15rem', marginBottom: 10, textShadow: 'none' }}>
+              ⚙️ CONFIGURAR PARTIDA
+            </div>
+
+            <div className="comic-hero-title" style={{ fontSize: 'clamp(2.2rem, 4vw, 3.1rem)', marginBottom: 22 }}>
+              {pendingLaunch.mode === 'show'
+                ? '🌟 SHOW COMPLETO FORCE'
+                : pendingLaunch.mode === 'impostor'
+                  ? '🕵️ EL IMPOSTOR'
+                  : pendingLaunch.mode === 'torneo'
+                    ? pendingLaunch.variant === 'cultura'
+                      ? '🧠 TORNEO CULTURA GENERAL'
+                      : pendingLaunch.variant === 'mix'
+                        ? '🎲 TORNEO MIX'
+                        : '👨‍👩‍👧‍👦 TORNEO FAMILIAR'
+                    : pendingLaunch.mode === 'verdad'
+                      ? '🎭 ¿VERDAD O TROLA?'
+                      : pendingLaunch.mode === 'dojos'
+                        ? '⚔️ GUERRA DE DOJOS'
+                        : '🎯 SUBASTA DE RETOS'}
+            </div>
+
+            {/* Selector de número de preguntas / rondas: 5, 10, 20, 30, 50 */}
+            <div style={{ marginBottom: 22 }}>
+              <div className="font-display" style={{ fontSize: '1.05rem', color: 'var(--cyan)', marginBottom: 12 }}>
+                {pendingLaunch.mode === 'dojos'
+                  ? '¿CUÁNTOS TURNOS QUERÉIS JUGAR?'
+                  : pendingLaunch.mode === 'impostor'
+                    ? '¿CUÁNTAS RONDAS DE IMPOSTOR?'
+                    : pendingLaunch.mode === 'show'
+                      ? '¿CUÁNTAS PREGUNTAS / RONDAS POR JUEGO?'
+                      : '¿CUÁNTAS PREGUNTAS QUERÉIS JUGAR?'}
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 10 }}>
+                {[5, 10, 20, 30, 50].map((count) => {
+                  const active = modalRounds === count;
+                  return (
+                    <button
+                      key={count}
+                      type="button"
+                      className={`arcade-btn ${active ? 'arcade-btn-gold' : 'arcade-btn-dark'}`}
+                      style={{ padding: '14px 6px' }}
+                      onClick={() => {
+                        sound.playClick();
+                        setModalRounds(count);
+                      }}
+                    >
+                      <span className="font-comic" style={{ fontSize: '1.9rem' }}>
+                        {count}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Selector de número de impostores (solo para Impostor y Show Completo): 1, 2, 3, 4 */}
+            {(pendingLaunch.mode === 'impostor' || pendingLaunch.mode === 'show') && (
+              <div style={{ marginBottom: 24 }}>
+                <div className="font-display" style={{ fontSize: '1.05rem', color: '#ff6b86', marginBottom: 12 }}>
+                  🕵️ ¿CUÁNTOS IMPOSTORES POR RONDA?
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 10 }}>
+                  {([1, 2, 3, 4] as const).map((n) => {
+                    const active = modalImpostors === n;
+                    return (
+                      <button
+                        key={n}
+                        type="button"
+                        className={`arcade-btn ${active ? 'arcade-btn-red' : 'arcade-btn-dark'}`}
+                        style={{ padding: '14px 8px' }}
+                        onClick={() => {
+                          sound.playClick();
+                          setModalImpostors(n);
+                        }}
+                      >
+                        <span className="font-comic" style={{ fontSize: '1.85rem' }}>
+                          {n} {n === 1 ? 'IMP' : 'IMPS'}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+                {modalImpostors >= players.length && (
+                  <div style={{ marginTop: 8, fontSize: '0.8rem', color: 'var(--gold)', fontWeight: 700 }}>
+                    ⚠️ Con {players.length} jugadores en sala se ajustará automáticamente para dejar al menos 1 inocente.
+                  </div>
+                )}
+              </div>
+            )}
+
+            <div style={{ display: 'flex', justifyContent: 'center', gap: 14, flexWrap: 'wrap', marginTop: 8 }}>
+              <button
+                type="button"
+                className="arcade-btn arcade-btn-dark"
+                onClick={() => {
+                  sound.playClick();
+                  setPendingLaunch(null);
+                }}
+              >
+                <span>CANCELAR</span>
+              </button>
+              <button
+                type="button"
+                disabled={busy}
+                className="arcade-btn arcade-btn-green arcade-btn-lg"
+                style={{ minWidth: 260 }}
+                onClick={() =>
+                  void startPlayMode(
+                    pendingLaunch.mode,
+                    pendingLaunch.variant,
+                    modalRounds,
+                    pendingLaunch.mode === 'impostor' || pendingLaunch.mode === 'show'
+                      ? modalImpostors
+                      : undefined
+                  )
+                }
+              >
+                <span className="font-comic" style={{ fontSize: '2rem' }}>
+                  ⚡ ¡EMPEZAR PARTIDA! ▶
+                </span>
+              </button>
+            </div>
           </div>
         </div>
       )}

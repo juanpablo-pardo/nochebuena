@@ -110,7 +110,7 @@ export function createImpostorRound(
   round: number,
   totalRounds: number,
   players: Player[],
-  impostorCount: 1 | 2,
+  impostorCount: 1 | 2 | 3 | 4,
   usedIds: string[]
 ): { state: ImpostorState; usedId: string } {
   const available = IMPOSTOR_WORDS.filter((w) => !usedIds.includes(w.id));
@@ -119,12 +119,10 @@ export function createImpostorRound(
 
   const eligibleImpostors = players.filter((p) => !isExcludedFromImpostor(p));
   const impostorPool = eligibleImpostors.length > 0 ? eligibleImpostors : players;
-  const maxImpostors = Math.min(
-    impostorPool.length,
-    players.length >= 6 ? Math.min(impostorCount, 2) : 1
-  );
+  const maxAllowed = Math.max(1, Math.min(impostorPool.length, players.length - 1));
+  const actualImpostors = Math.min(impostorCount, maxAllowed);
   const shuffledPlayers = shuffle(impostorPool);
-  const impostorIds = shuffledPlayers.slice(0, maxImpostors).map((p) => p.id);
+  const impostorIds = shuffledPlayers.slice(0, actualImpostors).map((p) => p.id);
 
   // Orden aleatorio de turnos para dar pistas en voz alta.
   // Intentamos que en el 75% de rondas empiece un inocente para que el impostor pueda escuchar al menos 1 pista.
@@ -674,10 +672,10 @@ const DOJO_STYLE_CYCLE: DojoChallengeStyle[] = ['tabu', 'tabu', 'mimica', 'mimic
 
 export function createDojosGame(
   players: Player[],
-  turnsPerTeam = 2
+  totalTurnsInput = 5
 ): DojosState {
   const teams = splitIntoTwoDojos(players);
-  const totalTurns = Math.max(2, turnsPerTeam * 2);
+  const totalTurns = Math.max(2, totalTurnsInput);
   const playerById = new Map(players.map((p) => [p.id, p]));
   const firstSpeaker =
     teams.fuego.find((id) => {
