@@ -315,14 +315,14 @@ export const HostTvView: React.FC<HostTvViewProps> = ({
     }
 
     if (gameId === 'dojos') {
-      const state = createDojosGame(currentPlayers, baseState.settings.dojosTurns || 5);
+      const state = createDojosGame(currentPlayers, baseState.settings.dojosTurns || 2);
       return { nextActive: state, usedIds, usedProtas };
     }
 
     if (gameId === 'subasta') {
       const { state, usedId } = createSubastaGame(
         currentPlayers,
-        baseState.settings.subastaRounds || 5,
+        baseState.settings.subastaRounds || 3,
         usedIds
       );
       usedIds.push(usedId);
@@ -341,9 +341,23 @@ export const HostTvView: React.FC<HostTvViewProps> = ({
     return { nextActive: state, usedIds, usedProtas };
   };
 
+  const getRoundPresetsForMode = (mode: PlayMode): number[] =>
+    mode === 'impostor' || mode === 'dojos' || mode === 'subasta'
+      ? [1, 2, 3, 4, 5]
+      : [5, 10, 20, 30, 50];
+
   const openLaunchModal = (mode: PlayMode, variant?: TorneoVariant) => {
     if (players.length < 2 || busy) return;
     sound.playClick();
+    const presets = getRoundPresetsForMode(mode);
+    const defaultForMode =
+      mode === 'impostor'
+        ? 3
+        : mode === 'dojos'
+          ? 2
+          : mode === 'subasta'
+            ? 3
+            : 5;
     const currentRounds =
       mode === 'impostor'
         ? settings.impostorRounds
@@ -352,11 +366,11 @@ export const HostTvView: React.FC<HostTvViewProps> = ({
           : mode === 'verdad'
             ? settings.verdadRounds
             : mode === 'dojos'
-              ? settings.dojosTurns || 5
+              ? settings.dojosTurns || defaultForMode
               : mode === 'subasta'
-                ? settings.subastaRounds || 5
+                ? settings.subastaRounds || defaultForMode
                 : settings.torneoRounds;
-    const validPreset = [5, 10, 20, 30, 50].includes(currentRounds) ? currentRounds : 5;
+    const validPreset = presets.includes(currentRounds) ? currentRounds : defaultForMode;
     setModalRounds(validPreset);
     setModalImpostors(settings.impostorCount || 1);
     setPendingLaunch({ mode, variant });
@@ -1830,19 +1844,21 @@ export const HostTvView: React.FC<HostTvViewProps> = ({
                         : '🎯 SUBASTA DE RETOS'}
             </div>
 
-            {/* Selector de número de preguntas / rondas: 5, 10, 20, 30, 50 */}
+            {/* Selector de número de preguntas / rondas */}
             <div style={{ marginBottom: 22 }}>
               <div className="font-display" style={{ fontSize: '1.05rem', color: 'var(--cyan)', marginBottom: 12 }}>
                 {pendingLaunch.mode === 'dojos'
-                  ? '¿CUÁNTOS TURNOS QUERÉIS JUGAR?'
-                  : pendingLaunch.mode === 'impostor'
-                    ? '¿CUÁNTAS RONDAS DE IMPOSTOR?'
-                    : pendingLaunch.mode === 'show'
-                      ? '¿CUÁNTAS PREGUNTAS / RONDAS POR JUEGO?'
-                      : '¿CUÁNTAS PREGUNTAS QUERÉIS JUGAR?'}
+                  ? '¿CUÁNTAS RONDAS POR EQUIPO?'
+                  : pendingLaunch.mode === 'subasta'
+                    ? '¿CUÁNTAS RONDAS DE SUBASTA?'
+                    : pendingLaunch.mode === 'impostor'
+                      ? '¿CUÁNTAS RONDAS DE IMPOSTOR?'
+                      : pendingLaunch.mode === 'show'
+                        ? '¿CUÁNTAS PREGUNTAS / RONDAS POR JUEGO?'
+                        : '¿CUÁNTAS PREGUNTAS QUERÉIS JUGAR?'}
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 10 }}>
-                {[5, 10, 20, 30, 50].map((count) => {
+                {getRoundPresetsForMode(pendingLaunch.mode).map((count) => {
                   const active = modalRounds === count;
                   return (
                     <button

@@ -672,10 +672,10 @@ const DOJO_STYLE_CYCLE: DojoChallengeStyle[] = ['tabu', 'tabu', 'mimica', 'mimic
 
 export function createDojosGame(
   players: Player[],
-  totalTurnsInput = 5
+  roundsPerTeam = 2
 ): DojosState {
   const teams = splitIntoTwoDojos(players);
-  const totalTurns = Math.max(2, totalTurnsInput);
+  const totalTurns = Math.max(1, roundsPerTeam) * 2;
   const playerById = new Map(players.map((p) => [p.id, p]));
   const firstSpeaker =
     teams.fuego.find((id) => {
@@ -776,7 +776,7 @@ export function createSubastaGame(
       game: 'subasta',
       phase: 'teams',
       round: 1,
-      totalRounds: Math.max(2, totalRounds),
+      totalRounds: Math.max(1, totalRounds),
       roundKey: `sub_r1_${Date.now().toString(36)}`,
       teams,
       teamScores: { fuego: 0, rayo: 0 },
