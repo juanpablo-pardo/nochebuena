@@ -267,6 +267,8 @@ export interface SubastaState {
   biddingTurnTeam: TeamId;
   /** Contador de respuestas válidas durante el reto de 30s */
   achievedCount: number;
+  /** Lista de palabras que el host va anotando en directo durante el reto */
+  spokenItems?: string[];
   /** Resultado de la ronda recién terminada */
   lastRoundOutcome?: {
     bidderTeam: TeamId;

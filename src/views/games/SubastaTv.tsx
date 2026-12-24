@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Player, SubastaState, TEAM_META, TeamId } from '../../types/game';
 import { PixelAvatar } from '../../components/PixelAvatar';
 import { CountdownBar } from '../../components/ArcadeUI';
@@ -10,7 +10,7 @@ interface SubastaTvProps {
   totalSeconds: number;
   onTogglePlayerTeam: (playerId: string) => void;
   onShuffleTeams: () => void;
-  onSubastaAction: (action: 'bid_1' | 'bid_2' | 'pass' | 'count_up' | 'count_down') => void;
+  onSubastaAction: (action: 'bid_1' | 'bid_2' | 'pass' | 'count_up' | 'count_down', word?: string) => void;
   onNext: () => void;
 }
 
@@ -23,9 +23,18 @@ export const SubastaTv: React.FC<SubastaTvProps> = ({
   onSubastaAction,
   onNext,
 }) => {
+  const [wordInput, setWordInput] = useState('');
+  const wordInputRef = useRef<HTMLInputElement | null>(null);
   const playerById = (id: string) => players.find((p) => p.id === id);
   const leadingMeta = TEAM_META[state.leadingTeam];
   const turnMeta = TEAM_META[state.biddingTurnTeam];
+
+  useEffect(() => {
+    setWordInput('');
+    if (state.phase === 'challenge') {
+      window.setTimeout(() => wordInputRef.current?.focus(), 60);
+    }
+  }, [state.phase, state.roundKey]);
 
   if (state.phase === 'teams') {
     return (
@@ -190,32 +199,88 @@ export const SubastaTv: React.FC<SubastaTvProps> = ({
             </div>
           </div>
 
-          {/* Botones gigantes de conteo para el anfitrión */}
-          <div style={{ display: 'flex', justifyContent: 'center', gap: 16, flexWrap: 'wrap', marginBottom: 16 }}>
+          {/* Textbox del host para anotar cada respuesta y contarla */}
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              const trimmed = wordInput.trim();
+              if (!trimmed) return;
+              onSubastaAction('count_up', trimmed);
+              setWordInput('');
+              window.setTimeout(() => wordInputRef.current?.focus(), 20);
+            }}
+            style={{
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+              gap: 12,
+              flexWrap: 'wrap',
+              maxWidth: 960,
+              width: '100%',
+              margin: '0 auto 14px',
+            }}
+          >
+            <input
+              ref={wordInputRef}
+              className="arcade-input"
+              maxLength={40}
+              placeholder="🎙️ Escribe la palabra que dicen y pulsa Enter (+1)..."
+              value={wordInput}
+              onChange={(e) => setWordInput(e.target.value)}
+              style={{ flex: 1, minWidth: 280, fontSize: '1.25rem', padding: '14px 18px' }}
+            />
+            <button type="submit" className="arcade-btn arcade-btn-green arcade-btn-lg" disabled={!wordInput.trim()}>
+              <span className="font-comic" style={{ fontSize: '1.9rem' }}>
+                ✅ +1 ANOTAR
+              </span>
+            </button>
+          </form>
+
+          {/* Lista en vivo de palabras anotadas */}
+          {(state.spokenItems || []).length > 0 && (
+            <div
+              style={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                justifyContent: 'center',
+                gap: 10,
+                maxWidth: 1120,
+                margin: '0 auto 16px',
+              }}
+            >
+              {(state.spokenItems || []).map((item, idx) => (
+                <span key={`${item}_${idx}`} className="comic-clue-chip" style={{ fontSize: '1.15rem', padding: '6px 14px' }}>
+                  {idx + 1}. {item}
+                </span>
+              ))}
+            </div>
+          )}
+
+          {/* Controles rápidos de conteo para el anfitrión */}
+          <div style={{ display: 'flex', justifyContent: 'center', gap: 14, flexWrap: 'wrap', marginBottom: 16 }}>
             <button
               type="button"
-              className="arcade-btn arcade-btn-green arcade-btn-lg"
-              style={{ minWidth: 320, padding: '20px 36px' }}
+              className="arcade-btn arcade-btn-green"
               onClick={() => onSubastaAction('count_up')}
             >
-              <span className="font-comic" style={{ fontSize: '2.4rem' }}>
-                ✅ +1 VÁLIDA
+              <span className="font-comic" style={{ fontSize: '1.7rem' }}>
+                ✅ +1 SIN ESCRIBIR
               </span>
             </button>
             <button
               type="button"
-              className="arcade-btn arcade-btn-dark arcade-btn-lg"
+              className="arcade-btn arcade-btn-dark"
               disabled={state.achievedCount <= 0}
               onClick={() => onSubastaAction('count_down')}
             >
-              <span className="font-comic" style={{ fontSize: '1.8rem' }}>↩ -1</span>
+              <span className="font-comic" style={{ fontSize: '1.5rem' }}>↩ -1</span>
             </button>
             <button
               type="button"
-              className="arcade-btn arcade-btn-red arcade-btn-lg"
+              className="arcade-btn arcade-btn-red"
               onClick={onNext}
             >
-              <span className="font-comic" style={{ fontSize: '1.8rem' }}>⏹ FINALIZAR</span>
+              <span className="font-comic" style={{ fontSize: '1.5rem' }}>⏹ FINALIZAR</span>
             </button>
           </div>
 
@@ -276,9 +341,19 @@ export const SubastaTv: React.FC<SubastaTvProps> = ({
               : `💥 ¡${bidMeta.name} SE QUEDÓ EN ${out.achieved}/${out.targetBid}!`}
           </div>
 
-          <div className="comic-hero-title" style={{ fontSize: 'clamp(3rem, 6.5vw, 5.2rem)', marginBottom: 22 }}>
+          <div className="comic-hero-title" style={{ fontSize: 'clamp(3rem, 6.5vw, 5.2rem)', marginBottom: 18 }}>
             +{out.pointsAwarded} PTS PARA {winMeta.emoji} {winMeta.name}!
           </div>
+
+          {(state.spokenItems || []).length > 0 && (
+            <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 10, maxWidth: 1100, marginBottom: 22 }}>
+              {(state.spokenItems || []).map((item, idx) => (
+                <span key={`${item}_${idx}`} className="comic-clue-chip" style={{ fontSize: '1.1rem', padding: '6px 14px' }}>
+                  {idx + 1}. {item}
+                </span>
+              ))}
+            </div>
+          )}
 
           <div style={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: 20, marginBottom: 30 }}>
             {winMembers.map((p) => (

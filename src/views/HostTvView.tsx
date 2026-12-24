@@ -521,7 +521,7 @@ export const HostTvView: React.FC<HostTvViewProps> = ({
 
   // Procesar acción en directo de SUBASTA DE RETOS (subir puja / plantarse / contar)
   const handleSubastaAction = useCallback(
-    async (action: 'bid_1' | 'bid_2' | 'pass' | 'count_up' | 'count_down') => {
+    async (action: 'bid_1' | 'bid_2' | 'pass' | 'count_up' | 'count_down', word?: string) => {
       const currentRoom = roomRef.current;
       const active = currentRoom.state.active;
       if (!active || active.game !== 'subasta') return;
@@ -557,6 +557,7 @@ export const HostTvView: React.FC<HostTvViewProps> = ({
                 ...active,
                 phase: 'challenge',
                 achievedCount: 0,
+                spokenItems: [],
                 phaseEndsAt: endsAt,
               },
             },
@@ -567,18 +568,23 @@ export const HostTvView: React.FC<HostTvViewProps> = ({
       }
 
       if (active.phase === 'challenge') {
+        const currentItems = active.spokenItems || [];
         if (action === 'count_down') {
           sound.playClick();
+          const nextCount = Math.max(0, active.achievedCount - 1);
+          const nextItems = currentItems.slice(0, -1);
           const updated = await backend.updateRoom(currentRoom.code, {
             state: {
               ...currentRoom.state,
-              active: { ...active, achievedCount: Math.max(0, active.achievedCount - 1) },
+              active: { ...active, achievedCount: nextCount, spokenItems: nextItems },
             },
           });
           setRoom(updated);
           return;
         }
         if (action === 'count_up') {
+          const trimmed = (word || '').trim();
+          const nextItems = trimmed ? [...currentItems, trimmed] : currentItems;
           const nextCount = active.achievedCount + 1;
           if (nextCount >= active.currentBid) {
             // ¡Objetivo cumplido instantáneamente!
@@ -595,6 +601,7 @@ export const HostTvView: React.FC<HostTvViewProps> = ({
                   ...active,
                   phase: 'round_result',
                   achievedCount: nextCount,
+                  spokenItems: nextItems,
                   teamScores: nextScores,
                   phaseEndsAt: null,
                   lastRoundOutcome: {
@@ -614,7 +621,7 @@ export const HostTvView: React.FC<HostTvViewProps> = ({
             const updated = await backend.updateRoom(currentRoom.code, {
               state: {
                 ...currentRoom.state,
-                active: { ...active, achievedCount: nextCount },
+                active: { ...active, achievedCount: nextCount, spokenItems: nextItems },
               },
             });
             setRoom(updated);

@@ -785,6 +785,7 @@ export function createSubastaGame(
       leadingTeam: 'fuego',
       biddingTurnTeam: 'rayo',
       achievedCount: 0,
+      spokenItems: [],
       phaseEndsAt: null,
     },
   };
@@ -813,6 +814,7 @@ export function prepareSubastaRound(
       leadingTeam: startTeam,
       biddingTurnTeam: responderTeam,
       achievedCount: 0,
+      spokenItems: [],
       lastRoundOutcome: undefined,
       phaseEndsAt: null,
     },
