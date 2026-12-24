@@ -323,16 +323,9 @@ export const TRIVIA_QUESTIONS: TriviaQuestion[] = [
     correctIndex: 2,
     funFact: 'Noruega domina el medallero histórico invernal gracias al esquí de fondo, el biatlón y los saltos de esquí.',
   },
+
   {
     id: 'triv-24',
-    category: 'Literatura',
-    question: '¿Cuál es el nombre real del protagonista de "Don Quijote de la Mancha" según el propio libro?',
-    options: ['Rodrigo Díaz', 'Alonso Quijano', 'Sancho Quijada', 'Fernando de la Mancha'],
-    correctIndex: 1,
-    funFact: 'Cervantes juega con varios apellidos posibles al inicio, pero al final revela que era "Alonso Quijano el Bueno".',
-  },
-  {
-    id: 'triv-25',
     category: 'Ciencia',
     question: '¿A qué temperatura coinciden exactamente las escalas Celsius (°C) y Fahrenheit (°F)?',
     options: ['0 grados', '-40 grados', '-100 grados', '32 grados'],
@@ -647,16 +640,6 @@ export const VERDAD_PROMPTS: VerdadPrompt[] = [
     quickIdeas: ['Salto con pértiga', 'Gimnasia rítmica', 'Natación sincronizada', 'Halterofilia'],
   },
   {
-    id: 'ver-22',
-    template: '¿Cuál fue el primer trabajo o "negocio" que soñaba tener {NAME} de pequeño?',
-    quickIdeas: ['Astronauta', 'Futbolista famoso', 'Veterinario', 'Cantante de pop'],
-  },
-  {
-    id: 'ver-23',
-    template: '¿Qué aplicación del móvil abre {NAME} sin darse cuenta cincuenta veces al día?',
-    quickIdeas: ['WhatsApp', 'Instagram', 'El tiempo', 'TikTok'],
-  },
-  {
     id: 'ver-24',
     template: 'Si {NAME} se quedara atrapado en un ascensor 2 horas, ¿qué sería lo primero que haría?',
     quickIdeas: ['Llamar a toda la agenda', 'Sentarse en el suelo', 'Revisar los bolsillos', 'Mandar un audio largo'],
@@ -727,11 +710,6 @@ export const VERDAD_PROMPTS: VerdadPrompt[] = [
     quickIdeas: ['El mando de la tele', 'La cafetera', 'El sofá cómodo', 'El despertador'],
   },
   {
-    id: 'ver-38',
-    template: '¿Qué olor le encanta a {NAME} más que a nadie?',
-    quickIdeas: ['Café recién hecho', 'Tierra mojada', 'Pan caliente', 'Colonia fresca'],
-  },
-  {
     id: 'ver-39',
     template: '¿Cuál es el sitio más raro donde se ha quedado dormido {NAME}?',
     quickIdeas: ['En un cine a mitad', 'En el transporte público', 'En la silla del dentista', 'En una reunión'],
@@ -765,26 +743,6 @@ export const VERDAD_PROMPTS: VerdadPrompt[] = [
     id: 'ver-45',
     template: 'Si {NAME} tuviera que sobrevivir en una isla desierta, ¿qué único objeto se llevaría?',
     quickIdeas: ['Una navaja multiusos', 'Un colchón hinchable', 'Una cafetera portátil', 'Un mechero gigante'],
-  },
-  {
-    id: 'ver-46',
-    template: '¿Qué tipo de turista es {NAME} cuando va de viaje?',
-    quickIdeas: ['El del mapa al minuto', 'El de las mil fotos', 'El que solo busca bares', 'El que improvisa todo'],
-  },
-  {
-    id: 'ver-47',
-    template: '¿Cuál es el sonido más molesto del mundo para {NAME}?',
-    quickIdeas: ['El despertador', 'Una uña en la pizarra', 'Un mosquito de noche', 'Una obra a las 8 AM'],
-  },
-  {
-    id: 'ver-48',
-    template: '¿A qué juego de mesa o de cartas le gana casi siempre {NAME} a toda la familia?',
-    quickIdeas: ['El Parchís', 'El Uno', 'El Trivial', 'La Brisca o el Mus'],
-  },
-  {
-    id: 'ver-49',
-    template: 'Si {NAME} pudiera aprender un idioma de golpe en un segundo, ¿cuál elegiría?',
-    quickIdeas: ['Japonés', 'Italiano', 'Alemán', 'Francés'],
   },
   {
     id: 'ver-50',
