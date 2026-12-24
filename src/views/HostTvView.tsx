@@ -3,6 +3,7 @@ import { FAMILY_CHARACTERS } from '../config/family';
 import { backend } from '../lib/backend';
 import {
   awardTeamMatchPoints,
+  buildMixedShowSteps,
   buildVerdadOptions,
   computeFinalAwards,
   createBotSubmissionPayload,
@@ -18,6 +19,7 @@ import {
   resolveImpostorRound,
   resolveTorneoRound,
   resolveVerdadRound,
+  SHOW_PLAN_BY_DURATION,
   splitIntoTwoDojos,
   togglePlayerTeam,
 } from '../lib/gameEngine';
@@ -31,12 +33,16 @@ import {
   Room,
   RoomSettings,
   RoomState,
+  ShowDuration,
+  ShowProgress,
+  ShowQueueItem,
   Submission,
   TeamId,
   TorneoVariant,
 } from '../types/game';
 import { PixelAvatar } from '../components/PixelAvatar';
 import { QRCodeBox, ScoreboardView, SupabaseConfigModal } from '../components/ArcadeUI';
+import { TeamLobbyStage } from '../components/TeamLobbyStage';
 import {
   ChallengerCutIn,
   PhaseCutInData,
@@ -77,6 +83,7 @@ export const HostTvView: React.FC<HostTvViewProps> = ({
     variant?: TorneoVariant;
   } | null>(null);
   const [modalRounds, setModalRounds] = useState<number>(5);
+  const [modalDuration, setModalDuration] = useState<ShowDuration>(45);
   const [modalImpostors, setModalImpostors] = useState<1 | 2 | 3 | 4>(1);
   const [busy, setBusy] = useState(false);
 
@@ -376,11 +383,94 @@ export const HostTvView: React.FC<HostTvViewProps> = ({
     setPendingLaunch({ mode, variant });
   };
 
+  const buildMixedShowStepState = (
+    step: ShowQueueItem,
+    baseState: RoomState,
+    showState: ShowProgress,
+    currentPlayers: Player[]
+  ): { nextActive: ActiveGameState; usedIds: string[]; usedProtas: string[] } => {
+    const usedIds = [...(baseState.usedQuestionIds || [])];
+    const usedProtas = [...(baseState.usedProtagonistIds || [])];
+    const stepNum = showState.currentIndex + 1;
+    const totalSteps = showState.steps?.length || 1;
+    const teams = showState.teams || splitIntoTwoDojos(currentPlayers);
+    const teamScores = showState.teamScores || { fuego: 0, rayo: 0 };
+
+    if (step === 'torneo_familiar' || step === 'torneo_cultura') {
+      const variant: TorneoVariant = step === 'torneo_familiar' ? 'familiar' : 'cultura';
+      const { state, usedId } = createTorneoRound(stepNum, totalSteps, variant, usedIds);
+      usedIds.push(usedId);
+      return { nextActive: state, usedIds, usedProtas };
+    }
+
+    if (step === 'impostor') {
+      const { state, usedId } = createImpostorRound(
+        stepNum,
+        totalSteps,
+        currentPlayers,
+        baseState.settings.impostorCount,
+        usedIds
+      );
+      usedIds.push(usedId);
+      return { nextActive: state, usedIds, usedProtas };
+    }
+
+    if (step === 'verdad') {
+      const { state, usedId, protagonistId } = createVerdadRound(
+        stepNum,
+        totalSteps,
+        currentPlayers,
+        usedIds,
+        usedProtas
+      );
+      usedIds.push(usedId);
+      usedProtas.push(protagonistId);
+      return { nextActive: state, usedIds, usedProtas };
+    }
+
+    if (step === 'dojos') {
+      const baseDojos = createDojosGame(currentPlayers, 1);
+      const turnIdx = showState.dojosTurnsPlayed || 0;
+      const seeded = {
+        ...baseDojos,
+        teams,
+        teamScores,
+        usedSpeakerIds: showState.usedDojoSpeakerIds || [],
+        totalTurns: showState.steps?.filter((s) => s === 'dojos').length || 2,
+      };
+      const { nextState, usedIds: cardIds } = prepareDojoTurn(
+        seeded,
+        turnIdx,
+        usedIds,
+        currentPlayers
+      );
+      usedIds.push(...cardIds);
+      return { nextActive: nextState, usedIds, usedProtas };
+    }
+
+    // subasta
+    const { state: baseSubasta, usedId: initId } = createSubastaGame(
+      currentPlayers,
+      showState.steps?.filter((s) => s === 'subasta').length || 2,
+      usedIds
+    );
+    const subastaRoundNum = (showState.subastaRoundsPlayed || 0) + 1;
+    const seeded = {
+      ...baseSubasta,
+      teams,
+      teamScores,
+    };
+    const { nextState, usedId } = prepareSubastaRound(seeded, subastaRoundNum, usedIds);
+    usedIds.push(usedId || initId);
+    return { nextActive: nextState, usedIds, usedProtas };
+  };
+
   const startPlayMode = async (
     mode: PlayMode,
     overrideTorneoVariant?: TorneoVariant,
     overrideRounds?: number,
-    overrideImpostorCount?: 1 | 2 | 3 | 4
+    overrideImpostorCount?: 1 | 2 | 3 | 4,
+    overrideShowDuration?: ShowDuration
   ) => {
     if (players.length < 2) return;
     setBusy(true);
@@ -391,29 +481,21 @@ export const HostTvView: React.FC<HostTvViewProps> = ({
 
     try {
       const isShow = mode === 'show';
-      const queue: GameId[] = isShow ? ['torneo', 'impostor', 'verdad'] : [mode];
-      const firstGame = queue[0];
 
       const nextSettings: RoomSettings = {
         ...room.state.settings,
         ...(overrideTorneoVariant ? { torneoVariant: overrideTorneoVariant } : {}),
         ...(overrideImpostorCount ? { impostorCount: overrideImpostorCount } : {}),
-        ...(overrideRounds
-          ? isShow
-            ? {
-                impostorRounds: overrideRounds,
-                torneoRounds: overrideRounds,
-                verdadRounds: overrideRounds,
-              }
-            : mode === 'impostor'
-              ? { impostorRounds: overrideRounds }
-              : mode === 'torneo'
-                ? { torneoRounds: overrideRounds }
-                : mode === 'verdad'
-                  ? { verdadRounds: overrideRounds }
-                  : mode === 'dojos'
-                    ? { dojosTurns: overrideRounds }
-                    : { subastaRounds: overrideRounds }
+        ...(!isShow && overrideRounds
+          ? mode === 'impostor'
+            ? { impostorRounds: overrideRounds }
+            : mode === 'torneo'
+              ? { torneoRounds: overrideRounds }
+              : mode === 'verdad'
+                ? { verdadRounds: overrideRounds }
+                : mode === 'dojos'
+                  ? { dojosTurns: overrideRounds }
+                  : { subastaRounds: overrideRounds }
           : {}),
       };
 
@@ -422,8 +504,42 @@ export const HostTvView: React.FC<HostTvViewProps> = ({
         settings: nextSettings,
       };
 
+      if (isShow) {
+        const duration: ShowDuration = overrideShowDuration || 45;
+        const steps = buildMixedShowSteps(duration);
+        const teams = splitIntoTwoDojos(players);
+        const nextState: RoomState = {
+          ...effectiveState,
+          show: {
+            enabled: true,
+            mixedMode: true,
+            duration,
+            phase: 'teams',
+            queue: [],
+            steps,
+            currentIndex: 0,
+            teams,
+            teamScores: { fuego: 0, rayo: 0 },
+            dojosTurnsPlayed: 0,
+            subastaRoundsPlayed: 0,
+            usedDojoSpeakerIds: [],
+          },
+          active: null,
+          usedQuestionIds: [],
+          usedProtagonistIds: [],
+          awards: undefined,
+        };
+        const updated = await backend.updateRoom(room.code, {
+          status: 'playing',
+          current_game: 'show',
+          state: nextState,
+        });
+        setRoom(updated);
+        return;
+      }
+
       const { nextActive, usedIds, usedProtas } = buildGameRound(
-        firstGame,
+        mode,
         1,
         effectiveState,
         players
@@ -431,7 +547,7 @@ export const HostTvView: React.FC<HostTvViewProps> = ({
 
       const nextState: RoomState = {
         ...effectiveState,
-        show: { enabled: isShow, queue, currentIndex: 0 },
+        show: { enabled: false, queue: [mode], currentIndex: 0 },
         active: nextActive,
         usedQuestionIds: usedIds,
         usedProtagonistIds: usedProtas,
@@ -449,10 +565,47 @@ export const HostTvView: React.FC<HostTvViewProps> = ({
     }
   };
 
+  const handleStartMixedShowAfterTeams = async () => {
+    const currentRoom = roomRef.current;
+    const show = currentRoom.state.show;
+    if (!show.mixedMode || !show.steps || show.steps.length === 0) return;
+    sound.playClash();
+    const firstStep = show.steps[0];
+    const nextShow: ShowProgress = { ...show, phase: 'playing', currentIndex: 0 };
+    const { nextActive, usedIds, usedProtas } = buildMixedShowStepState(
+      firstStep,
+      currentRoom.state,
+      nextShow,
+      playersRef.current
+    );
+    const updated = await backend.updateRoom(currentRoom.code, {
+      state: {
+        ...currentRoom.state,
+        show: nextShow,
+        active: nextActive,
+        usedQuestionIds: usedIds,
+        usedProtagonistIds: usedProtas,
+      },
+    });
+    setRoom(updated);
+  };
+
   // Acciones de equipos (cambiar jugador de Dojo o remezclar)
   const handleToggleTeamPlayer = async (playerId: string) => {
     const currentRoom = roomRef.current;
     const active = currentRoom.state.active;
+    const show = currentRoom.state.show;
+
+    if (!active && show.mixedMode && show.phase === 'teams' && show.teams) {
+      sound.playClick();
+      const nextTeams = togglePlayerTeam(show.teams, playerId);
+      const updated = await backend.updateRoom(currentRoom.code, {
+        state: { ...currentRoom.state, show: { ...show, teams: nextTeams } },
+      });
+      setRoom(updated);
+      return;
+    }
+
     if (!active || (active.game !== 'dojos' && active.game !== 'subasta')) return;
     sound.playClick();
     const nextTeams = togglePlayerTeam(active.teams, playerId);
@@ -465,6 +618,18 @@ export const HostTvView: React.FC<HostTvViewProps> = ({
   const handleShuffleTeams = async () => {
     const currentRoom = roomRef.current;
     const active = currentRoom.state.active;
+    const show = currentRoom.state.show;
+
+    if (!active && show.mixedMode && show.phase === 'teams') {
+      sound.playClick();
+      const nextTeams = splitIntoTwoDojos(playersRef.current);
+      const updated = await backend.updateRoom(currentRoom.code, {
+        state: { ...currentRoom.state, show: { ...show, teams: nextTeams } },
+      });
+      setRoom(updated);
+      return;
+    }
+
     if (!active || (active.game !== 'dojos' && active.game !== 'subasta')) return;
     sound.playClick();
     const nextTeams = splitIntoTwoDojos(playersRef.current);
@@ -702,21 +867,72 @@ export const HostTvView: React.FC<HostTvViewProps> = ({
     setRoom(updated);
   };
 
-  const finishCurrentGameOrAdvanceShow = async (latestPlayers: Player[]) => {
-    const { show } = roomRef.current.state;
+  const finishCurrentGameOrAdvanceShow = async (
+    latestPlayers: Player[],
+    showPatch?: Partial<ShowProgress>
+  ) => {
+    const baseState = roomRef.current.state;
+    const show: ShowProgress = { ...baseState.show, ...(showPatch || {}) };
+
+    if (show.enabled && show.mixedMode && show.steps && show.steps.length > 0) {
+      if (show.currentIndex + 1 < show.steps.length) {
+        const nextIdx = show.currentIndex + 1;
+        const nextShow: ShowProgress = { ...show, currentIndex: nextIdx, phase: 'playing' };
+        const nextStep = show.steps[nextIdx];
+        const { nextActive, usedIds, usedProtas } = buildMixedShowStepState(
+          nextStep,
+          baseState,
+          nextShow,
+          latestPlayers
+        );
+        sound.playFanfare();
+        const updated = await backend.updateRoom(room.code, {
+          state: {
+            ...baseState,
+            show: nextShow,
+            active: nextActive,
+            usedQuestionIds: usedIds,
+            usedProtagonistIds: usedProtas,
+          },
+        });
+        setRoom(updated);
+        return;
+      }
+
+      // Fin del Show Completo: bonus final de equipos antes del podio
+      let finalPlayers = latestPlayers;
+      if (show.teams && show.teamScores) {
+        const teamUpdates = awardTeamMatchPoints(latestPlayers, show.teams, show.teamScores);
+        finalPlayers = await persistPlayersUpdate(teamUpdates);
+      }
+      sound.playFanfare();
+      const awards = computeFinalAwards(finalPlayers);
+      const updated = await backend.updateRoom(room.code, {
+        status: 'final',
+        state: {
+          ...baseState,
+          show,
+          active: null,
+          awards,
+        },
+      });
+      setRoom(updated);
+      return;
+    }
+
     if (show.enabled && show.currentIndex + 1 < show.queue.length) {
       const nextIdx = show.currentIndex + 1;
       const nextGameId = show.queue[nextIdx];
       const { nextActive, usedIds, usedProtas } = buildGameRound(
         nextGameId,
         1,
-        roomRef.current.state,
+        baseState,
         latestPlayers
       );
       sound.playFanfare();
       const updated = await backend.updateRoom(room.code, {
         state: {
-          ...roomRef.current.state,
+          ...baseState,
           show: { ...show, currentIndex: nextIdx },
           active: nextActive,
           usedQuestionIds: usedIds,
@@ -732,7 +948,7 @@ export const HostTvView: React.FC<HostTvViewProps> = ({
     const updated = await backend.updateRoom(room.code, {
       status: 'final',
       state: {
-        ...roomRef.current.state,
+        ...baseState,
         active: null,
         awards,
       },
@@ -915,7 +1131,14 @@ export const HostTvView: React.FC<HostTvViewProps> = ({
           });
           setRoom(updated);
         } else if (active.phase === 'turn_summary') {
-          if (active.turnIndex + 1 < active.totalTurns) {
+          if (currentRoom.state.show.mixedMode) {
+            const show = currentRoom.state.show;
+            await finishCurrentGameOrAdvanceShow(currentPlayers, {
+              teamScores: active.teamScores,
+              dojosTurnsPlayed: (show.dojosTurnsPlayed || 0) + 1,
+              usedDojoSpeakerIds: [...(show.usedDojoSpeakerIds || []), active.speakerId],
+            });
+          } else if (active.turnIndex + 1 < active.totalTurns) {
             sound.playClick();
             const { nextState, usedIds } = prepareDojoTurn(
               active,
@@ -988,7 +1211,13 @@ export const HostTvView: React.FC<HostTvViewProps> = ({
           });
           setRoom(updated);
         } else if (active.phase === 'round_result') {
-          if (active.round < active.totalRounds) {
+          if (currentRoom.state.show.mixedMode) {
+            const show = currentRoom.state.show;
+            await finishCurrentGameOrAdvanceShow(currentPlayers, {
+              teamScores: active.teamScores,
+              subastaRoundsPlayed: (show.subastaRoundsPlayed || 0) + 1,
+            });
+          } else if (active.round < active.totalRounds) {
             sound.playClick();
             const { nextState, usedId } = prepareSubastaRound(
               active,
@@ -1192,7 +1421,7 @@ export const HostTvView: React.FC<HostTvViewProps> = ({
           </span>
           {room.state.show.enabled && room.status === 'playing' && (
             <span className="pixel-badge" style={{ color: 'var(--gold)' }}>
-              🌟 SHOW {room.state.show.currentIndex + 1}/3
+              🌟 SHOW {room.state.show.currentIndex + 1}/{room.state.show.mixedMode ? room.state.show.steps?.length || 1 : 3}
             </span>
           )}
         </div>
@@ -1615,8 +1844,20 @@ export const HostTvView: React.FC<HostTvViewProps> = ({
       )}
 
       {/* ==========================================================
-          ESTADO 2: PARTIDA EN CURSO (3 JUEGOS)
+          ESTADO 2: PARTIDA EN CURSO (O EQUIPOS DEL SHOW COMPLETO)
          ========================================================== */}
+      {room.status === 'playing' && !room.state.active && room.state.show.mixedMode && room.state.show.phase === 'teams' && room.state.show.teams && (
+        <TeamLobbyStage
+          title="🌟 SHOW COMPLETO — EQUIPOS"
+          subtitle="Estos dos Dojos se mantendrán fijos durante todo el show (Dojo Fuego vs Dojo Rayo con los mismos turnos). ¡Mezclaremos rondas de los 5 juegos!"
+          teams={room.state.show.teams}
+          players={players}
+          onTogglePlayerTeam={handleToggleTeamPlayer}
+          onShuffleTeams={handleShuffleTeams}
+          onStart={handleStartMixedShowAfterTeams}
+        />
+      )}
+
       {room.status === 'playing' && room.state.active && (
         <>
           {room.state.active.game === 'impostor' && (
@@ -1851,41 +2092,99 @@ export const HostTvView: React.FC<HostTvViewProps> = ({
                         : '🎯 SUBASTA DE RETOS'}
             </div>
 
-            {/* Selector de número de preguntas / rondas */}
-            <div style={{ marginBottom: 22 }}>
-              <div className="font-display" style={{ fontSize: '1.05rem', color: 'var(--cyan)', marginBottom: 12 }}>
-                {pendingLaunch.mode === 'dojos'
-                  ? '¿CUÁNTAS RONDAS POR EQUIPO?'
-                  : pendingLaunch.mode === 'subasta'
-                    ? '¿CUÁNTAS RONDAS DE SUBASTA?'
-                    : pendingLaunch.mode === 'impostor'
-                      ? '¿CUÁNTAS RONDAS DE IMPOSTOR?'
-                      : pendingLaunch.mode === 'show'
-                        ? '¿CUÁNTAS PREGUNTAS / RONDAS POR JUEGO?'
-                        : '¿CUÁNTAS PREGUNTAS QUERÉIS JUGAR?'}
-              </div>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 10 }}>
-                {getRoundPresetsForMode(pendingLaunch.mode).map((count) => {
-                  const active = modalRounds === count;
+            {/* Selector de duración (Show Completo) o número de preguntas/rondas */}
+            {pendingLaunch.mode === 'show' ? (
+              <div style={{ marginBottom: 22 }}>
+                <div className="font-display" style={{ fontSize: '1.05rem', color: 'var(--cyan)', marginBottom: 12 }}>
+                  ⏱️ ¿CUÁNTO QUERÉIS QUE DURE EL SHOW?
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12 }}>
+                  {([30, 45, 60] as ShowDuration[]).map((dur) => {
+                    const active = modalDuration === dur;
+                    const plan = SHOW_PLAN_BY_DURATION[dur];
+                    const totalSteps =
+                      plan.familiar +
+                      plan.cultura +
+                      plan.impostor +
+                      plan.verdad +
+                      plan.dojosTurns +
+                      plan.subastaRounds;
+                    return (
+                      <button
+                        key={dur}
+                        type="button"
+                        className={`arcade-btn ${active ? 'arcade-btn-gold' : 'arcade-btn-dark'}`}
+                        style={{ padding: '14px 8px', flexDirection: 'column', gap: 2 }}
+                        onClick={() => {
+                          sound.playClick();
+                          setModalDuration(dur);
+                        }}
+                      >
+                        <span className="font-comic" style={{ fontSize: '1.9rem' }}>
+                          {plan.label}
+                        </span>
+                        <span style={{ fontSize: '0.68rem', fontFamily: 'var(--font-body)', fontWeight: 700, opacity: 0.9 }}>
+                          {totalSteps} rondas mezcladas
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+                {(() => {
+                  const p = SHOW_PLAN_BY_DURATION[modalDuration];
                   return (
-                    <button
-                      key={count}
-                      type="button"
-                      className={`arcade-btn ${active ? 'arcade-btn-gold' : 'arcade-btn-dark'}`}
-                      style={{ padding: '14px 6px' }}
-                      onClick={() => {
-                        sound.playClick();
-                        setModalRounds(count);
+                    <div
+                      style={{
+                        marginTop: 12,
+                        padding: '10px 12px',
+                        borderRadius: 8,
+                        background: 'rgba(6, 14, 29, 0.78)',
+                        border: '2px solid rgba(120, 190, 255, 0.25)',
+                        fontSize: '0.82rem',
+                        color: 'var(--text-muted)',
+                        fontWeight: 700,
+                        lineHeight: 1.5,
                       }}
                     >
-                      <span className="font-comic" style={{ fontSize: '1.9rem' }}>
-                        {count}
-                      </span>
-                    </button>
+                      👨‍👩‍👧‍👦 {p.familiar} Familiar · 🧠 {p.cultura} Cultura · 🕵️ {p.impostor} Impostor · 🎭 {p.verdad} Verdad/Trola · ⚔️ {p.dojosTurns} turnos Dojos · 🎯 {p.subastaRounds} rondas Subasta
+                    </div>
                   );
-                })}
+                })()}
               </div>
-            </div>
+            ) : (
+              <div style={{ marginBottom: 22 }}>
+                <div className="font-display" style={{ fontSize: '1.05rem', color: 'var(--cyan)', marginBottom: 12 }}>
+                  {pendingLaunch.mode === 'dojos'
+                    ? '¿CUÁNTAS RONDAS POR EQUIPO?'
+                    : pendingLaunch.mode === 'subasta'
+                      ? '¿CUÁNTAS RONDAS DE SUBASTA?'
+                      : pendingLaunch.mode === 'impostor'
+                        ? '¿CUÁNTAS RONDAS DE IMPOSTOR?'
+                        : '¿CUÁNTAS PREGUNTAS QUERÉIS JUGAR?'}
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 10 }}>
+                  {getRoundPresetsForMode(pendingLaunch.mode).map((count) => {
+                    const active = modalRounds === count;
+                    return (
+                      <button
+                        key={count}
+                        type="button"
+                        className={`arcade-btn ${active ? 'arcade-btn-gold' : 'arcade-btn-dark'}`}
+                        style={{ padding: '14px 6px' }}
+                        onClick={() => {
+                          sound.playClick();
+                          setModalRounds(count);
+                        }}
+                      >
+                        <span className="font-comic" style={{ fontSize: '1.9rem' }}>
+                          {count}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
 
             {/* Selector de número de impostores (solo para Impostor y Show Completo): 1, 2, 3, 4 */}
             {(pendingLaunch.mode === 'impostor' || pendingLaunch.mode === 'show') && (
@@ -1945,7 +2244,8 @@ export const HostTvView: React.FC<HostTvViewProps> = ({
                     modalRounds,
                     pendingLaunch.mode === 'impostor' || pendingLaunch.mode === 'show'
                       ? modalImpostors
-                      : undefined
+                      : undefined,
+                    pendingLaunch.mode === 'show' ? modalDuration : undefined
                   )
                 }
               >

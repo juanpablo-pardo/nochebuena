@@ -284,10 +284,23 @@ export interface SubastaState {
 // ============================================================
 // ESTADO GLOBAL DE LA SALA
 // ============================================================
+export type ShowDuration = 30 | 45 | 60;
+export type ShowQueueItem = GameId | 'torneo_familiar' | 'torneo_cultura';
+
 export interface ShowProgress {
   enabled: boolean;
   queue: GameId[];
   currentIndex: number;
+  /** Modo Show Completo mezclado con los 5 juegos y equipos fijos */
+  mixedMode?: boolean;
+  duration?: ShowDuration;
+  phase?: 'teams' | 'playing';
+  steps?: ShowQueueItem[];
+  teams?: Record<TeamId, string[]>;
+  teamScores?: Record<TeamId, number>;
+  dojosTurnsPlayed?: number;
+  subastaRoundsPlayed?: number;
+  usedDojoSpeakerIds?: string[];
 }
 
 export interface FinalAward {

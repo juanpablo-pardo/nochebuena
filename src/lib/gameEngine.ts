@@ -16,6 +16,8 @@ import {
   ImpostorState,
   Player,
   PlayerStats,
+  ShowDuration,
+  ShowQueueItem,
   SpeedPreset,
   SubastaState,
   Submission,
@@ -819,6 +821,83 @@ export function prepareSubastaRound(
       phaseEndsAt: null,
     },
   };
+}
+
+export const SHOW_PLAN_BY_DURATION: Record<
+  ShowDuration,
+  {
+    label: string;
+    familiar: number;
+    cultura: number;
+    impostor: number;
+    verdad: number;
+    dojosTurns: number;
+    subastaRounds: number;
+  }
+> = {
+  30: {
+    label: '30 MIN',
+    familiar: 6,
+    cultura: 6,
+    impostor: 1,
+    verdad: 5,
+    dojosTurns: 2,
+    subastaRounds: 2,
+  },
+  45: {
+    label: '45 MIN',
+    familiar: 8,
+    cultura: 8,
+    impostor: 2,
+    verdad: 6,
+    dojosTurns: 4,
+    subastaRounds: 4,
+  },
+  60: {
+    label: '1 HORA',
+    familiar: 11,
+    cultura: 11,
+    impostor: 3,
+    verdad: 7,
+    dojosTurns: 4,
+    subastaRounds: 4,
+  },
+};
+
+/**
+ * Construye una lista mezclada de rondas individuales de los 5 juegos,
+ * evitando que se repita el mismo juego seguido siempre que sea posible.
+ */
+export function buildMixedShowSteps(duration: ShowDuration): ShowQueueItem[] {
+  const plan = SHOW_PLAN_BY_DURATION[duration];
+  const raw: ShowQueueItem[] = [
+    ...Array<ShowQueueItem>(plan.familiar).fill('torneo_familiar'),
+    ...Array<ShowQueueItem>(plan.cultura).fill('torneo_cultura'),
+    ...Array<ShowQueueItem>(plan.impostor).fill('impostor'),
+    ...Array<ShowQueueItem>(plan.verdad).fill('verdad'),
+    ...Array<ShowQueueItem>(plan.dojosTurns).fill('dojos'),
+    ...Array<ShowQueueItem>(plan.subastaRounds).fill('subasta'),
+  ];
+
+  let best = shuffle(raw);
+  let bestClashes = countShowClashes(best);
+  for (let attempt = 0; attempt < 40 && bestClashes > 0; attempt++) {
+    const candidate = shuffle(raw);
+    const clashes = countShowClashes(candidate);
+    if (clashes < bestClashes) {
+      best = candidate;
+      bestClashes = clashes;
+    }
+  }
+  return best;
+}
+
+function countShowClashes(steps: ShowQueueItem[]): number {
+  let clashes = 0;
+  for (let i = 1; i < steps.length; i++) {
+    if (steps[i] === steps[i - 1]) clashes += 1;
+  }
+  return clashes;
 }
 
 // ============================================================

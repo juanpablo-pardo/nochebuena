@@ -584,12 +584,20 @@ export const PlayerMobileView: React.FC<PlayerMobileViewProps> = ({
   // PASO 2: JUGADOR CONECTADO (HUD + LOBBY / JUEGO / FINAL)
   // ==============================================================
   const activeGame = room.state.active;
+  const showTeamsActive =
+    room.status === 'playing' &&
+    room.state.show.mixedMode &&
+    room.state.show.teams;
   const activeTeamColor =
     activeGame && (activeGame.game === 'dojos' || activeGame.game === 'subasta')
       ? activeGame.teams.fuego.includes(me.id)
         ? TEAM_META.fuego.kimonoHex
         : TEAM_META.rayo.kimonoHex
-      : me.color;
+      : showTeamsActive
+        ? room.state.show.teams!.fuego.includes(me.id)
+          ? TEAM_META.fuego.kimonoHex
+          : TEAM_META.rayo.kimonoHex
+        : me.color;
 
   return (
     <div className={`mobile-container stage-3d ${shaking ? 'fx-screen-shake' : ''}`}>
@@ -705,6 +713,39 @@ export const PlayerMobileView: React.FC<PlayerMobileViewProps> = ({
           </button>
         </div>
       )}
+
+      {/* EQUIPOS DEL SHOW COMPLETO */}
+      {room.status === 'playing' && !room.state.active && room.state.show.mixedMode && room.state.show.phase === 'teams' && room.state.show.teams && (() => {
+        const myTeam = room.state.show.teams.fuego.includes(me.id) ? 'fuego' : 'rayo';
+        const myMeta = TEAM_META[myTeam];
+        return (
+          <div
+            className={`pixel-panel anime-speedlines anim-pop ${myTeam === 'fuego' ? 'pixel-panel-red' : 'pixel-panel-cyan'}`}
+            style={{ textAlign: 'center', padding: '24px 16px' }}
+          >
+            <div className="comic-stamp" style={{ background: myMeta.kimonoHex, color: '#fff', fontSize: '1.2rem', marginBottom: 12 }}>
+              {myMeta.emoji} TU EQUIPO ES {myMeta.name}
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginBottom: 12, '--fighter-color': myMeta.kimonoHex } as React.CSSProperties}>
+              <PixelAvatar
+                name={me.name}
+                avatarUrl={me.avatar_url}
+                characterId={me.character_id}
+                color={myMeta.kimonoHex}
+                size="xl"
+                variant="hero"
+                bounce
+              />
+              <div className="fighter-name-3d-overlay" style={{ fontSize: '2.8rem', marginTop: -38 }}>
+                {me.name}
+              </div>
+            </div>
+            <p style={{ fontSize: '0.94rem', color: '#fff', fontWeight: 700, margin: 0 }}>
+              ¡Estos equipos se mantienen durante todo el Show Completo! Mira la tele para empezar...
+            </p>
+          </div>
+        );
+      })()}
 
       {/* PARTIDA EN CURSO */}
       {room.status === 'playing' && room.state.active && (
