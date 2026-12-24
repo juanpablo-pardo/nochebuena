@@ -1022,7 +1022,9 @@ export const HostTvView: React.FC<HostTvViewProps> = ({
           });
           setRoom(updated);
         } else if (active.phase === 'scoreboard') {
-          if (active.round < active.totalRounds) {
+          if (currentRoom.state.show.mixedMode) {
+            await finishCurrentGameOrAdvanceShow(currentPlayers);
+          } else if (active.round < active.totalRounds) {
             sound.playClick();
             const { nextActive, usedIds, usedProtas } = buildGameRound(
               'impostor',
@@ -1075,7 +1077,9 @@ export const HostTvView: React.FC<HostTvViewProps> = ({
           });
           setRoom(updated);
         } else if (active.phase === 'scoreboard') {
-          if (active.round < active.totalRounds) {
+          if (currentRoom.state.show.mixedMode) {
+            await finishCurrentGameOrAdvanceShow(currentPlayers);
+          } else if (active.round < active.totalRounds) {
             sound.playClick();
             const { nextActive, usedIds, usedProtas } = buildGameRound(
               'torneo',
@@ -1287,7 +1291,9 @@ export const HostTvView: React.FC<HostTvViewProps> = ({
           });
           setRoom(updated);
         } else if (active.phase === 'scoreboard') {
-          if (active.round < active.totalRounds) {
+          if (currentRoom.state.show.mixedMode) {
+            await finishCurrentGameOrAdvanceShow(currentPlayers);
+          } else if (active.round < active.totalRounds) {
             sound.playClick();
             const { nextActive, usedIds, usedProtas } = buildGameRound(
               'verdad',
