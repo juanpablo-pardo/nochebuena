@@ -173,15 +173,15 @@ export const SubastaTv: React.FC<SubastaTvProps> = ({
           </div>
 
           {/* Contador gigante de respuestas */}
-          <div style={{ margin: '18px 0' }}>
-            <div className="comic-hero-title" style={{ fontSize: 'clamp(5rem, 10vw, 8.5rem)' }}>
+          <div style={{ margin: 'clamp(6px, 1vh, 14px) 0' }}>
+            <div className="comic-hero-title" style={{ fontSize: 'clamp(2.8rem, 8vh, 6.2rem)', lineHeight: 1 }}>
               {state.achievedCount} / {state.currentBid}
             </div>
             <div
               style={{
-                maxWidth: 820,
-                height: 30,
-                margin: '10px auto 0',
+                maxWidth: 720,
+                height: 'clamp(14px, 2.2vh, 24px)',
+                margin: '6px auto 0',
                 background: '#040914',
                 border: '3px solid #fff',
                 transform: 'skewX(-12deg)',

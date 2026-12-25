@@ -1410,12 +1410,13 @@ export const HostTvView: React.FC<HostTvViewProps> = ({
       <div
         className="pixel-panel"
         style={{
-          padding: '10px 18px',
+          padding: '6px 14px',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
           flexWrap: 'wrap',
-          gap: 10,
+          gap: 8,
+          flexShrink: 0,
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
@@ -1503,14 +1504,15 @@ export const HostTvView: React.FC<HostTvViewProps> = ({
          ========================================================== */}
       {room.status === 'lobby' && (
         <div className="jf-lobby-stage">
-          {/* ZONA PRINCIPAL ABIERTA Y ORGÁNICA: TODOS LOS LUCHADORES EN GIGANTE SIN CAJA EXTERIOR */}
+          {/* ZONA PRINCIPAL ABIERTA Y ORGÁNICA: TODOS LOS LUCHADORES EN PANTALLA */}
           <div
             style={{
-              minHeight: 620,
+              minHeight: 0,
+              overflow: 'hidden',
               display: 'flex',
               flexDirection: 'column',
-              gap: 16,
-              padding: '8px 6px 20px',
+              gap: 'clamp(6px, 1vh, 12px)',
+              padding: '2px 4px',
             }}
           >
             <div
@@ -1519,14 +1521,15 @@ export const HostTvView: React.FC<HostTvViewProps> = ({
                 justifyContent: 'space-between',
                 alignItems: 'center',
                 flexWrap: 'wrap',
-                gap: 12,
+                gap: 8,
+                flexShrink: 0,
               }}
             >
               <div>
-                <div className="comic-hero-title" style={{ fontSize: 'clamp(2rem, 4vw, 3rem)' }}>
+                <div className="comic-hero-title" style={{ fontSize: 'clamp(1.7rem, 3.4vh, 2.7rem)', lineHeight: 1 }}>
                   ⚡ SALA DE LUCHADORES ({players.length})
                 </div>
-                <div style={{ fontSize: '0.88rem', color: 'var(--text-muted)', fontWeight: 700, marginTop: 2 }}>
+                <div style={{ fontSize: 'clamp(0.74rem, 1.3vh, 0.88rem)', color: 'var(--text-muted)', fontWeight: 700, marginTop: 2 }}>
                   ¡Escanea el QR con tu móvil para unirte a la batalla!
                 </div>
               </div>
@@ -1600,13 +1603,21 @@ export const HostTvView: React.FC<HostTvViewProps> = ({
                       ×
                     </button>
 
-                    {/* Personaje GIGANTE libre sobre el escenario, sin tarjeta */}
+                    {/* Personaje libre sobre el escenario, escalado para que quepan todos */}
                     <PixelAvatar
                       name={p.name}
                       avatarUrl={p.avatar_url}
                       characterId={p.character_id}
                       color={p.color}
-                      size={players.length <= 4 ? 'hero' : players.length <= 8 ? 'xl' : 'lg'}
+                      size={
+                        players.length <= 4
+                          ? 'hero'
+                          : players.length <= 8
+                            ? 'lg'
+                            : players.length <= 15
+                              ? 'md'
+                              : 'sm'
+                      }
                       variant="hero"
                       bounce
                     />
@@ -1617,10 +1628,13 @@ export const HostTvView: React.FC<HostTvViewProps> = ({
                       style={{
                         fontSize:
                           players.length <= 4
-                            ? '3.2rem'
+                            ? 'clamp(2rem, 3.6vh, 3rem)'
                             : players.length <= 8
-                              ? '2.65rem'
-                              : '2.2rem',
+                              ? 'clamp(1.65rem, 2.8vh, 2.3rem)'
+                              : players.length <= 15
+                                ? 'clamp(1.3rem, 2.2vh, 1.85rem)'
+                                : 'clamp(1.05rem, 1.8vh, 1.45rem)',
+                        marginTop: players.length <= 8 ? -32 : -22,
                       }}
                     >
                       {p.name}
@@ -1639,56 +1653,69 @@ export const HostTvView: React.FC<HostTvViewProps> = ({
             )}
           </div>
 
-          {/* COLUMNA DERECHA: QR DE UNIÓN + SELECTOR DE BATALLA Y AJUSTES */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-            {/* Tarjeta QR grande y limpia */}
+          {/* COLUMNA DERECHA: QR DE UNIÓN + SELECTOR DE BATALLA (SIEMPRE TODO VISIBLE) */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 'clamp(6px, 1vh, 12px)', minHeight: 0, overflow: 'hidden' }}>
+            {/* Tarjeta QR limpia y adaptable */}
             <div
               className="pixel-panel pixel-panel-cyan"
               style={{
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                padding: 18,
+                padding: 'clamp(6px, 1vh, 12px)',
+                flexShrink: 0,
               }}
             >
-              <QRCodeBox url={joinUrl} size={250} />
+              <QRCodeBox url={joinUrl} size={136} />
             </div>
 
-            {/* Selector de Juegos + Ajustes */}
-            <div className="pixel-panel pixel-panel-gold" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-              <div className="font-comic pixel-title-glow" style={{ fontSize: '1.9rem' }}>
+            {/* Selector de Juegos + Ritmo */}
+            <div
+              className="pixel-panel pixel-panel-gold"
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'space-between',
+                gap: 'clamp(5px, 0.85vh, 9px)',
+                padding: 'clamp(10px, 1.4vh, 16px) clamp(12px, 1.4vw, 16px)',
+                flex: 1,
+                minHeight: 0,
+                overflow: 'hidden',
+              }}
+            >
+              <div className="font-comic pixel-title-glow" style={{ fontSize: 'clamp(1.3rem, 2.5vh, 1.75rem)', lineHeight: 1 }}>
                 🔥 ELIGE LA BATALLA
               </div>
 
               {players.length < 2 && (
                 <div
                   style={{
-                    padding: '9px 12px',
+                    padding: '5px 10px',
                     background: 'rgba(255, 204, 51, 0.14)',
                     border: '2px solid var(--gold)',
                     borderRadius: 6,
-                    fontSize: '0.8rem',
+                    fontSize: '0.72rem',
                     color: 'var(--gold)',
                     fontWeight: 700,
                   }}
                 >
-                  ⚠️ Mínimo 2 jugadores (o pulsa 🤖 +BOT) para empezar.
+                  ⚠️ Mínimo 2 jugadores (o pulsa 🤖 +BOT).
                 </div>
               )}
 
               <button
                 type="button"
                 disabled={players.length < 2 || busy}
-                className="arcade-btn arcade-btn-gold arcade-btn-lg"
-                style={{ width: '100%', textAlign: 'left', justifyContent: 'flex-start' }}
+                className="arcade-btn arcade-btn-gold"
+                style={{ width: '100%', textAlign: 'left', justifyContent: 'flex-start', padding: 'clamp(7px, 1.1vh, 12px) 14px' }}
                 onClick={() => openLaunchModal('show', 'mix')}
               >
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                  <span className="font-comic" style={{ fontSize: '1.55rem' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+                  <span className="font-comic" style={{ fontSize: 'clamp(1.15rem, 2.2vh, 1.48rem)', lineHeight: 1.05 }}>
                     🌟 SHOW COMPLETO FORCE
                   </span>
-                  <span style={{ fontSize: '0.72rem', fontFamily: 'var(--font-body)', fontWeight: 700, textTransform: 'none' }}>
-                    Votación Familiar → El Impostor → Verdad o Trola + Gala Final
+                  <span style={{ fontSize: 'clamp(0.62rem, 1.1vh, 0.72rem)', fontFamily: 'var(--font-body)', fontWeight: 700, textTransform: 'none' }}>
+                    Los 5 juegos mezclados · Equipos fijos · 30/45/60m
                   </span>
                 </div>
               </button>
@@ -1697,13 +1724,13 @@ export const HostTvView: React.FC<HostTvViewProps> = ({
                 type="button"
                 disabled={players.length < 2 || busy}
                 className="arcade-btn arcade-btn-red"
-                style={{ width: '100%', textAlign: 'left', justifyContent: 'flex-start' }}
+                style={{ width: '100%', textAlign: 'left', justifyContent: 'flex-start', padding: 'clamp(6px, 0.95vh, 10px) 14px' }}
                 onClick={() => openLaunchModal('impostor')}
               >
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                  <span>🕵️ 1. EL IMPOSTOR (CLÁSICO)</span>
-                  <span style={{ fontSize: '0.7rem', fontFamily: 'var(--font-body)', opacity: 0.92, textTransform: 'none' }}>
-                    Palabra secreta en móvil · Pistas en voz alta y votación
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+                  <span style={{ fontSize: 'clamp(0.76rem, 1.4vh, 0.9rem)' }}>🕵️ 1. EL IMPOSTOR (CLÁSICO)</span>
+                  <span style={{ fontSize: '0.64rem', fontFamily: 'var(--font-body)', opacity: 0.92, textTransform: 'none' }}>
+                    Palabra secreta · Pistas en voz alta
                   </span>
                 </div>
               </button>
@@ -1711,24 +1738,24 @@ export const HostTvView: React.FC<HostTvViewProps> = ({
               {/* Bloque Juego 2 con las 3 versiones del Torneo de los Avatares */}
               <div
                 style={{
-                  padding: '10px 10px 12px',
+                  padding: 'clamp(6px, 0.9vh, 9px)',
                   background: 'rgba(0, 180, 255, 0.1)',
-                  border: '2.5px solid var(--cyan)',
+                  border: '2px solid var(--cyan)',
                   borderRadius: 8,
                   display: 'flex',
                   flexDirection: 'column',
-                  gap: 8,
+                  gap: 6,
                 }}
               >
-                <div className="font-display" style={{ fontSize: '0.84rem', color: 'var(--cyan)' }}>
-                  🗳️ 2. TORNEO DE LOS AVATARES (ELIGE VERSIÓN):
+                <div className="font-display" style={{ fontSize: 'clamp(0.68rem, 1.25vh, 0.8rem)', color: 'var(--cyan)' }}>
+                  🗳️ 2. TORNEO DE LOS AVATARES:
                 </div>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6 }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 5 }}>
                   <button
                     type="button"
                     disabled={players.length < 2 || busy}
                     className="arcade-btn arcade-btn-cyan arcade-btn-sm"
-                    style={{ padding: '10px 6px', fontSize: '0.72rem' }}
+                    style={{ padding: 'clamp(6px, 0.9vh, 9px) 4px', fontSize: '0.66rem' }}
                     onClick={() => openLaunchModal('torneo', 'familiar')}
                   >
                     <span>👨‍👩‍👧‍👦 FAMILIAR</span>
@@ -1737,7 +1764,7 @@ export const HostTvView: React.FC<HostTvViewProps> = ({
                     type="button"
                     disabled={players.length < 2 || busy}
                     className="arcade-btn arcade-btn-gold arcade-btn-sm"
-                    style={{ padding: '10px 6px', fontSize: '0.72rem' }}
+                    style={{ padding: 'clamp(6px, 0.9vh, 9px) 4px', fontSize: '0.66rem' }}
                     onClick={() => openLaunchModal('torneo', 'cultura')}
                   >
                     <span>🧠 CULTURA</span>
@@ -1746,7 +1773,7 @@ export const HostTvView: React.FC<HostTvViewProps> = ({
                     type="button"
                     disabled={players.length < 2 || busy}
                     className="arcade-btn arcade-btn-green arcade-btn-sm"
-                    style={{ padding: '10px 6px', fontSize: '0.72rem' }}
+                    style={{ padding: 'clamp(6px, 0.9vh, 9px) 4px', fontSize: '0.66rem' }}
                     onClick={() => openLaunchModal('torneo', 'mix')}
                   >
                     <span>🎲 MIX</span>
@@ -1758,13 +1785,13 @@ export const HostTvView: React.FC<HostTvViewProps> = ({
                 type="button"
                 disabled={players.length < 2 || busy}
                 className="arcade-btn arcade-btn-purple"
-                style={{ width: '100%', textAlign: 'left', justifyContent: 'flex-start' }}
+                style={{ width: '100%', textAlign: 'left', justifyContent: 'flex-start', padding: 'clamp(6px, 0.95vh, 10px) 14px' }}
                 onClick={() => openLaunchModal('verdad')}
               >
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                  <span>🎭 3. ¿VERDAD O TROLA?</span>
-                  <span style={{ fontSize: '0.7rem', fontFamily: 'var(--font-body)', opacity: 0.92, textTransform: 'none' }}>
-                    Adivina la verdad del protagonista + premio 😂
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+                  <span style={{ fontSize: 'clamp(0.76rem, 1.4vh, 0.9rem)' }}>🎭 3. ¿VERDAD O TROLA?</span>
+                  <span style={{ fontSize: '0.64rem', fontFamily: 'var(--font-body)', opacity: 0.92, textTransform: 'none' }}>
+                    Adivina la verdad + premio 😂
                   </span>
                 </div>
               </button>
@@ -1772,28 +1799,28 @@ export const HostTvView: React.FC<HostTvViewProps> = ({
               {/* BLOQUE MODOS POR EQUIPOS (DOJO FUEGO 🔥 vs DOJO RAYO ⚡) */}
               <div
                 style={{
-                  padding: '10px 10px 12px',
+                  padding: 'clamp(6px, 0.9vh, 9px)',
                   background: 'linear-gradient(90deg, rgba(255,42,85,0.16), rgba(0,180,255,0.16))',
-                  border: '2.5px solid var(--gold)',
+                  border: '2px solid var(--gold)',
                   borderRadius: 8,
                   display: 'flex',
                   flexDirection: 'column',
-                  gap: 8,
+                  gap: 6,
                 }}
               >
-                <div className="font-display" style={{ fontSize: '0.8rem', color: 'var(--gold)' }}>
-                  🔥⚡ JUEGOS POR EQUIPOS (KIMONO ROJO vs AZUL):
+                <div className="font-display" style={{ fontSize: 'clamp(0.66rem, 1.2vh, 0.76rem)', color: 'var(--gold)' }}>
+                  🔥⚡ EQUIPOS (ROJO vs AZUL):
                 </div>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
                   <button
                     type="button"
                     disabled={players.length < 2 || busy}
                     className="arcade-btn arcade-btn-red arcade-btn-sm"
-                    style={{ padding: '10px 8px', flexDirection: 'column', gap: 2 }}
+                    style={{ padding: 'clamp(6px, 0.9vh, 9px) 6px', flexDirection: 'column', gap: 1 }}
                     onClick={() => openLaunchModal('dojos')}
                   >
-                    <span>⚔️ GUERRA DE DOJOS</span>
-                    <span style={{ fontSize: '0.62rem', fontFamily: 'var(--font-body)', textTransform: 'none', opacity: 0.9 }}>
+                    <span style={{ fontSize: '0.66rem' }}>⚔️ DOJOS</span>
+                    <span style={{ fontSize: '0.58rem', fontFamily: 'var(--font-body)', textTransform: 'none', opacity: 0.9 }}>
                       Tabú & Mímica
                     </span>
                   </button>
@@ -1801,11 +1828,11 @@ export const HostTvView: React.FC<HostTvViewProps> = ({
                     type="button"
                     disabled={players.length < 2 || busy}
                     className="arcade-btn arcade-btn-cyan arcade-btn-sm"
-                    style={{ padding: '10px 8px', flexDirection: 'column', gap: 2 }}
+                    style={{ padding: 'clamp(6px, 0.9vh, 9px) 6px', flexDirection: 'column', gap: 1 }}
                     onClick={() => openLaunchModal('subasta')}
                   >
-                    <span>🎯 SUBASTA RETOS</span>
-                    <span style={{ fontSize: '0.62rem', fontFamily: 'var(--font-body)', textTransform: 'none', opacity: 0.9 }}>
+                    <span style={{ fontSize: '0.66rem' }}>🎯 SUBASTA</span>
+                    <span style={{ fontSize: '0.58rem', fontFamily: 'var(--font-body)', textTransform: 'none', opacity: 0.9 }}>
                       ¿Quién da más?
                     </span>
                   </button>
@@ -1815,8 +1842,7 @@ export const HostTvView: React.FC<HostTvViewProps> = ({
               {/* Ajuste de velocidad en la lobby */}
               <div
                 style={{
-                  marginTop: 4,
-                  padding: 10,
+                  padding: 'clamp(5px, 0.8vh, 8px) 10px',
                   background: 'var(--bg-inset)',
                   border: '2px solid var(--border-light)',
                   borderRadius: 6,
@@ -1826,11 +1852,12 @@ export const HostTvView: React.FC<HostTvViewProps> = ({
                   gap: 6,
                 }}
               >
-                <span style={{ fontSize: '0.74rem', fontWeight: 700 }}>RITMO:</span>
-                <div style={{ display: 'flex', gap: 6 }}>
+                <span style={{ fontSize: '0.7rem', fontWeight: 700 }}>RITMO:</span>
+                <div style={{ display: 'flex', gap: 5 }}>
                   <button
                     type="button"
                     className={`arcade-btn arcade-btn-sm ${settings.speed === 'normal' ? 'arcade-btn-green' : 'arcade-btn-dark'}`}
+                    style={{ padding: '4px 10px', fontSize: '0.66rem' }}
                     onClick={() => updateSettings({ speed: 'normal' })}
                   >
                     <span>NORMAL</span>
@@ -1838,6 +1865,7 @@ export const HostTvView: React.FC<HostTvViewProps> = ({
                   <button
                     type="button"
                     className={`arcade-btn arcade-btn-sm ${settings.speed === 'relaxed' ? 'arcade-btn-green' : 'arcade-btn-dark'}`}
+                    style={{ padding: '4px 10px', fontSize: '0.66rem' }}
                     onClick={() => updateSettings({ speed: 'relaxed' })}
                   >
                     <span>RELAJADO</span>
@@ -2073,14 +2101,19 @@ export const HostTvView: React.FC<HostTvViewProps> = ({
         <div className="modal-backdrop" onClick={() => setPendingLaunch(null)}>
           <div
             className="modal-box pixel-panel pixel-panel-gold anime-speedlines anim-pop"
-            style={{ maxWidth: 620, padding: '28px 28px 24px', textAlign: 'center' }}
+            style={{
+              maxWidth: 660,
+              padding: 'clamp(14px, 2.2vh, 26px) clamp(18px, 2.6vw, 28px)',
+              textAlign: 'center',
+              overflow: 'hidden',
+            }}
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="comic-stamp" style={{ background: '#ffcc33', color: '#04070f', fontSize: '1.15rem', marginBottom: 10, textShadow: 'none' }}>
+            <div className="comic-stamp" style={{ background: '#ffcc33', color: '#04070f', fontSize: 'clamp(0.88rem, 1.5vh, 1.1rem)', marginBottom: 'clamp(6px, 1vh, 10px)', textShadow: 'none' }}>
               ⚙️ CONFIGURAR PARTIDA
             </div>
 
-            <div className="comic-hero-title" style={{ fontSize: 'clamp(2.2rem, 4vw, 3.1rem)', marginBottom: 22 }}>
+            <div className="comic-hero-title" style={{ fontSize: 'clamp(1.7rem, 3.6vh, 2.7rem)', marginBottom: 'clamp(10px, 1.8vh, 18px)', lineHeight: 1.05 }}>
               {pendingLaunch.mode === 'show'
                 ? '🌟 SHOW COMPLETO FORCE'
                 : pendingLaunch.mode === 'impostor'
@@ -2100,11 +2133,11 @@ export const HostTvView: React.FC<HostTvViewProps> = ({
 
             {/* Selector de duración (Show Completo) o número de preguntas/rondas */}
             {pendingLaunch.mode === 'show' ? (
-              <div style={{ marginBottom: 22 }}>
-                <div className="font-display" style={{ fontSize: '1.05rem', color: 'var(--cyan)', marginBottom: 12 }}>
+              <div style={{ marginBottom: 'clamp(10px, 1.8vh, 18px)' }}>
+                <div className="font-display" style={{ fontSize: 'clamp(0.86rem, 1.5vh, 1.02rem)', color: 'var(--cyan)', marginBottom: 'clamp(6px, 1vh, 10px)' }}>
                   ⏱️ ¿CUÁNTO QUERÉIS QUE DURE EL SHOW?
                 </div>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12 }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10 }}>
                   {([30, 45, 60] as ShowDuration[]).map((dur) => {
                     const active = modalDuration === dur;
                     const plan = SHOW_PLAN_BY_DURATION[dur];
@@ -2120,16 +2153,16 @@ export const HostTvView: React.FC<HostTvViewProps> = ({
                         key={dur}
                         type="button"
                         className={`arcade-btn ${active ? 'arcade-btn-gold' : 'arcade-btn-dark'}`}
-                        style={{ padding: '14px 8px', flexDirection: 'column', gap: 2 }}
+                        style={{ padding: 'clamp(8px, 1.4vh, 14px) 6px', flexDirection: 'column', gap: 2 }}
                         onClick={() => {
                           sound.playClick();
                           setModalDuration(dur);
                         }}
                       >
-                        <span className="font-comic" style={{ fontSize: '1.9rem' }}>
+                        <span className="font-comic" style={{ fontSize: 'clamp(1.35rem, 2.8vh, 1.85rem)', lineHeight: 1.05 }}>
                           {plan.label}
                         </span>
-                        <span style={{ fontSize: '0.68rem', fontFamily: 'var(--font-body)', fontWeight: 700, opacity: 0.9 }}>
+                        <span style={{ fontSize: '0.64rem', fontFamily: 'var(--font-body)', fontWeight: 700, opacity: 0.9 }}>
                           {totalSteps} rondas mezcladas
                         </span>
                       </button>
@@ -2141,15 +2174,15 @@ export const HostTvView: React.FC<HostTvViewProps> = ({
                   return (
                     <div
                       style={{
-                        marginTop: 12,
-                        padding: '10px 12px',
+                        marginTop: 'clamp(6px, 1vh, 10px)',
+                        padding: 'clamp(6px, 1vh, 10px) 10px',
                         borderRadius: 8,
                         background: 'rgba(6, 14, 29, 0.78)',
                         border: '2px solid rgba(120, 190, 255, 0.25)',
-                        fontSize: '0.82rem',
+                        fontSize: 'clamp(0.7rem, 1.3vh, 0.82rem)',
                         color: 'var(--text-muted)',
                         fontWeight: 700,
-                        lineHeight: 1.5,
+                        lineHeight: 1.38,
                       }}
                     >
                       👨‍👩‍👧‍👦 {p.familiar} Familiar · 🧠 {p.cultura} Cultura · 🕵️ {p.impostor} Impostor · 🎭 {p.verdad} Verdad/Trola · ⚔️ {p.dojosTurns} turnos Dojos · 🎯 {p.subastaRounds} rondas Subasta
@@ -2158,8 +2191,8 @@ export const HostTvView: React.FC<HostTvViewProps> = ({
                 })()}
               </div>
             ) : (
-              <div style={{ marginBottom: 22 }}>
-                <div className="font-display" style={{ fontSize: '1.05rem', color: 'var(--cyan)', marginBottom: 12 }}>
+              <div style={{ marginBottom: 'clamp(10px, 1.8vh, 18px)' }}>
+                <div className="font-display" style={{ fontSize: 'clamp(0.86rem, 1.5vh, 1.02rem)', color: 'var(--cyan)', marginBottom: 'clamp(6px, 1vh, 10px)' }}>
                   {pendingLaunch.mode === 'dojos'
                     ? '¿CUÁNTAS RONDAS POR EQUIPO?'
                     : pendingLaunch.mode === 'subasta'
@@ -2168,7 +2201,7 @@ export const HostTvView: React.FC<HostTvViewProps> = ({
                         ? '¿CUÁNTAS RONDAS DE IMPOSTOR?'
                         : '¿CUÁNTAS PREGUNTAS QUERÉIS JUGAR?'}
                 </div>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 10 }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 8 }}>
                   {getRoundPresetsForMode(pendingLaunch.mode).map((count) => {
                     const active = modalRounds === count;
                     return (
@@ -2176,13 +2209,13 @@ export const HostTvView: React.FC<HostTvViewProps> = ({
                         key={count}
                         type="button"
                         className={`arcade-btn ${active ? 'arcade-btn-gold' : 'arcade-btn-dark'}`}
-                        style={{ padding: '14px 6px' }}
+                        style={{ padding: 'clamp(8px, 1.4vh, 14px) 6px' }}
                         onClick={() => {
                           sound.playClick();
                           setModalRounds(count);
                         }}
                       >
-                        <span className="font-comic" style={{ fontSize: '1.9rem' }}>
+                        <span className="font-comic" style={{ fontSize: 'clamp(1.4rem, 2.8vh, 1.9rem)' }}>
                           {count}
                         </span>
                       </button>
@@ -2194,11 +2227,11 @@ export const HostTvView: React.FC<HostTvViewProps> = ({
 
             {/* Selector de número de impostores (solo para Impostor y Show Completo): 1, 2, 3, 4 */}
             {(pendingLaunch.mode === 'impostor' || pendingLaunch.mode === 'show') && (
-              <div style={{ marginBottom: 24 }}>
-                <div className="font-display" style={{ fontSize: '1.05rem', color: '#ff6b86', marginBottom: 12 }}>
+              <div style={{ marginBottom: 'clamp(10px, 1.8vh, 20px)' }}>
+                <div className="font-display" style={{ fontSize: 'clamp(0.86rem, 1.5vh, 1.02rem)', color: '#ff6b86', marginBottom: 'clamp(6px, 1vh, 10px)' }}>
                   🕵️ ¿CUÁNTOS IMPOSTORES POR RONDA?
                 </div>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 10 }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8 }}>
                   {([1, 2, 3, 4] as const).map((n) => {
                     const active = modalImpostors === n;
                     return (
@@ -2206,13 +2239,13 @@ export const HostTvView: React.FC<HostTvViewProps> = ({
                         key={n}
                         type="button"
                         className={`arcade-btn ${active ? 'arcade-btn-red' : 'arcade-btn-dark'}`}
-                        style={{ padding: '14px 8px' }}
+                        style={{ padding: 'clamp(8px, 1.4vh, 12px) 6px' }}
                         onClick={() => {
                           sound.playClick();
                           setModalImpostors(n);
                         }}
                       >
-                        <span className="font-comic" style={{ fontSize: '1.85rem' }}>
+                        <span className="font-comic" style={{ fontSize: 'clamp(1.3rem, 2.6vh, 1.75rem)' }}>
                           {n} {n === 1 ? 'IMP' : 'IMPS'}
                         </span>
                       </button>
@@ -2220,17 +2253,18 @@ export const HostTvView: React.FC<HostTvViewProps> = ({
                   })}
                 </div>
                 {modalImpostors >= players.length && (
-                  <div style={{ marginTop: 8, fontSize: '0.8rem', color: 'var(--gold)', fontWeight: 700 }}>
-                    ⚠️ Con {players.length} jugadores en sala se ajustará automáticamente para dejar al menos 1 inocente.
+                  <div style={{ marginTop: 6, fontSize: '0.74rem', color: 'var(--gold)', fontWeight: 700 }}>
+                    ⚠️ Con {players.length} jugadores se dejará al menos 1 inocente.
                   </div>
                 )}
               </div>
             )}
 
-            <div style={{ display: 'flex', justifyContent: 'center', gap: 14, flexWrap: 'wrap', marginTop: 8 }}>
+            <div style={{ display: 'flex', justifyContent: 'center', gap: 12, flexWrap: 'wrap', marginTop: 4 }}>
               <button
                 type="button"
                 className="arcade-btn arcade-btn-dark"
+                style={{ padding: 'clamp(8px, 1.2vh, 12px) 20px' }}
                 onClick={() => {
                   sound.playClick();
                   setPendingLaunch(null);
@@ -2241,8 +2275,8 @@ export const HostTvView: React.FC<HostTvViewProps> = ({
               <button
                 type="button"
                 disabled={busy}
-                className="arcade-btn arcade-btn-green arcade-btn-lg"
-                style={{ minWidth: 260 }}
+                className="arcade-btn arcade-btn-green"
+                style={{ minWidth: 230, padding: 'clamp(8px, 1.3vh, 14px) 26px' }}
                 onClick={() =>
                   void startPlayMode(
                     pendingLaunch.mode,
@@ -2255,7 +2289,7 @@ export const HostTvView: React.FC<HostTvViewProps> = ({
                   )
                 }
               >
-                <span className="font-comic" style={{ fontSize: '2rem' }}>
+                <span className="font-comic" style={{ fontSize: 'clamp(1.45rem, 2.8vh, 1.9rem)' }}>
                   ⚡ ¡EMPEZAR PARTIDA! ▶
                 </span>
               </button>

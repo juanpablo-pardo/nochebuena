@@ -19,14 +19,7 @@ interface PixelAvatarProps {
   aura?: boolean;
 }
 
-const SIZE_PX: Record<NonNullable<PixelAvatarProps['size']>, number> = {
-  xs: 48,
-  sm: 74,
-  md: 118,
-  lg: 185,
-  xl: 245,
-  hero: 305,
-};
+// CSS handles fluid sizing (.avatar-size-*) in arcade.css so avatars scale with viewport height & width
 
 interface AnimeHeroStyle {
   bg1: string;
@@ -151,29 +144,25 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
     };
   }, [avatarUrl, color, tintKimono]);
 
-  const px = SIZE_PX[size];
+  const sizeClass = `avatar-size-${size}`;
   const presetIndex = getPresetIndex(characterId, name);
   const showImage = Boolean(avatarUrl) && Boolean(resolvedSrc) && !imgFailed;
   const effectiveColor = impostorBadge ? '#ff2a55' : color;
 
   return (
     <div
-      className={`hero-avatar-shell ${bounce ? 'anim-float' : ''}`}
+      className={`hero-avatar-shell ${sizeClass} ${bounce ? 'anim-float' : ''}`}
       style={
         {
-          width: px,
-          height: px,
           '--avatar-color': effectiveColor,
         } as React.CSSProperties
       }
     >
       {/* PERSONAJE RECORTADO SIN CAJA CUADRADA NI GLOW QUE LO TAPE */}
       <div
-        className={`cutout-portrait ${variant === 'hero' ? 'cutout-hero' : ''}`}
+        className={`cutout-portrait ${sizeClass} ${variant === 'hero' ? 'cutout-hero' : ''}`}
         style={
           {
-            width: px,
-            height: px,
             '--avatar-color': effectiveColor,
             filter: ko
               ? 'grayscale(0.95) contrast(1.15) brightness(0.55) drop-shadow(0 6px 10px rgba(0,0,0,0.75))'
@@ -201,10 +190,10 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
         <div
           style={{
             position: 'absolute',
-            top: -Math.round(px * 0.14),
+            top: '-14%',
             left: '50%',
             transform: 'translateX(-50%) rotate(-6deg)',
-            fontSize: Math.max(20, Math.round(px * 0.25)),
+            fontSize: size === 'xs' ? 18 : size === 'sm' ? 22 : 'clamp(22px, 4.2vh, 48px)',
             zIndex: 20,
             pointerEvents: 'none',
             filter: 'drop-shadow(0 3px 0 #04070f)',
@@ -224,7 +213,7 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
             alignItems: 'center',
             justifyContent: 'center',
             color: '#ffcc33',
-            fontSize: Math.max(30, Math.round(px * 0.36)),
+            fontSize: size === 'xs' ? 24 : 'clamp(30px, 6.2vh, 72px)',
             WebkitTextStroke: '2.5px #04070f',
             textShadow: '5px 5px 0 #ff2a55, 8px 8px 0 #04070f',
             zIndex: 20,
@@ -245,7 +234,7 @@ export const PixelAvatar: React.FC<PixelAvatarProps> = ({
             transform: 'translateX(-50%) rotate(-5deg) skewX(-8deg)',
             background: 'linear-gradient(135deg, #ff2a55, #b80028)',
             color: '#ffffff',
-            fontSize: Math.max(14, Math.round(px * 0.14)),
+            fontSize: size === 'xs' || size === 'sm' ? 12 : 'clamp(14px, 2.2vh, 26px)',
             padding: '4px 16px',
             whiteSpace: 'nowrap',
             zIndex: 20,

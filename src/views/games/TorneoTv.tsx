@@ -94,17 +94,20 @@ export const TorneoTv: React.FC<TorneoTvProps> = ({
   }
 
   // ==============================================================
-  // FASE PLAY: CULTURA GENERAL (4 OPCIONES GIGANTES 2x2 A PANTALLA COMPLETA)
+  // FASE PLAY: CULTURA GENERAL (4 OPCIONES GIGANTES 2x2 QUE SIEMPRE CABEN)
   // ==============================================================
   if (state.phase === 'play' && isTrivia && state.trivia) {
     return (
       <div className="tv-stage-fill">
-        <div className="pixel-panel pixel-panel-gold anime-speedlines anim-pop" style={{ padding: '22px 28px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 16 }}>
-            <span className="comic-stamp" style={{ background: '#ffcc33', color: '#04070f', fontSize: '1.35rem', textShadow: 'none' }}>
+        <div
+          className="pixel-panel pixel-panel-gold anime-speedlines anim-pop"
+          style={{ padding: 'clamp(10px, 1.6vh, 20px) clamp(14px, 2vw, 26px)', flexShrink: 0 }}
+        >
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 'clamp(6px, 1vh, 12px)' }}>
+            <span className="comic-stamp" style={{ background: '#ffcc33', color: '#04070f', fontSize: 'clamp(0.95rem, 1.8vh, 1.25rem)', textShadow: 'none' }}>
               🧠 {state.trivia.category.toUpperCase()} · RONDA {state.round}/{state.totalRounds}
             </span>
-            <span className="pixel-badge" style={{ color: 'var(--green)', fontSize: '1.15rem', padding: '7px 16px' }}>
+            <span className="pixel-badge" style={{ color: 'var(--green)', fontSize: 'clamp(0.85rem, 1.6vh, 1.08rem)', padding: '5px 14px' }}>
               ⚡ {submittedIds.size} / {players.length} RESPUESTAS
             </span>
           </div>
@@ -112,11 +115,11 @@ export const TorneoTv: React.FC<TorneoTvProps> = ({
           <div
             className="comic-bubble"
             style={{
-              fontSize: 'clamp(1.9rem, 3.2vw, 3.4rem)',
+              fontSize: 'clamp(1.25rem, 3vh, 2.5rem)',
               textAlign: 'center',
-              marginBottom: 20,
-              padding: 'clamp(20px, 2.6vw, 34px) clamp(20px, 3vw, 40px)',
-              lineHeight: 1.25,
+              marginBottom: 'clamp(8px, 1.2vh, 14px)',
+              padding: 'clamp(10px, 1.8vh, 24px) clamp(16px, 2.5vw, 32px)',
+              lineHeight: 1.2,
             }}
           >
             {state.trivia.question}
@@ -125,7 +128,7 @@ export const TorneoTv: React.FC<TorneoTvProps> = ({
           <CountdownBar endsAt={state.phaseEndsAt} totalSeconds={totalSeconds} playTicks onExpire={onNext} />
         </div>
 
-        {/* 4 Opciones GIGANTES en cuadrícula 2x2 ocupando todo el espacio libre */}
+        {/* 4 Opciones 2x2 estrictas: siempre visibles las 4 + botón inferior */}
         <div className="tv-trivia-grid">
           {state.trivia.options.map((opt, idx) => {
             const st = OPTION_STYLES[idx];
@@ -139,25 +142,27 @@ export const TorneoTv: React.FC<TorneoTvProps> = ({
                   background: `linear-gradient(145deg, ${st.bg}, rgba(6, 13, 28, 0.96))`,
                   display: 'flex',
                   alignItems: 'center',
-                  gap: 24,
-                  padding: 'clamp(22px, 2.8vw, 36px) clamp(24px, 3vw, 42px)',
+                  gap: 'clamp(12px, 1.6vw, 22px)',
+                  padding: 'clamp(10px, 1.8vh, 26px) clamp(14px, 2vw, 30px)',
+                  minHeight: 0,
+                  overflow: 'hidden',
                 }}
               >
                 <div
                   className="font-comic"
                   style={{
-                    width: 'clamp(68px, 6vw, 96px)',
-                    height: 'clamp(68px, 6vw, 96px)',
-                    borderRadius: 14,
+                    width: 'clamp(46px, 7vh, 80px)',
+                    height: 'clamp(46px, 7vh, 80px)',
+                    borderRadius: 12,
                     background: st.color,
                     color: idx === 2 ? '#04070f' : '#ffffff',
-                    border: '4px solid #04070f',
+                    border: '3px solid #04070f',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    fontSize: 'clamp(2.6rem, 4vw, 3.8rem)',
+                    fontSize: 'clamp(1.8rem, 4vh, 3.2rem)',
                     flexShrink: 0,
-                    boxShadow: '6px 6px 0 #04070f',
+                    boxShadow: '5px 5px 0 #04070f',
                   }}
                 >
                   {st.letter}
@@ -165,10 +170,10 @@ export const TorneoTv: React.FC<TorneoTvProps> = ({
                 <div
                   className="font-body"
                   style={{
-                    fontSize: 'clamp(1.6rem, 2.6vw, 2.7rem)',
+                    fontSize: 'clamp(1.1rem, 2.5vh, 2.15rem)',
                     fontWeight: 900,
                     color: '#fff',
-                    lineHeight: 1.2,
+                    lineHeight: 1.18,
                   }}
                 >
                   {opt}
@@ -178,9 +183,9 @@ export const TorneoTv: React.FC<TorneoTvProps> = ({
           })}
         </div>
 
-        <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-          <button className="arcade-btn arcade-btn-gold arcade-btn-lg" onClick={onNext}>
-            <span className="font-comic" style={{ fontSize: '1.9rem' }}>
+        <div style={{ display: 'flex', justifyContent: 'flex-end', flexShrink: 0 }}>
+          <button className="arcade-btn arcade-btn-gold" style={{ padding: '10px 22px' }} onClick={onNext}>
+            <span className="font-comic" style={{ fontSize: 'clamp(1.3rem, 2.4vh, 1.75rem)' }}>
               REVELAR RESPUESTA CORRECTA ⏭
             </span>
           </button>
@@ -440,7 +445,7 @@ export const TorneoTv: React.FC<TorneoTvProps> = ({
             ))}
           </div>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12, width: '100%', textAlign: 'left' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: sorted.length > 6 ? 'repeat(2, minmax(0, 1fr))' : '1fr', gap: 'clamp(6px, 0.9vh, 10px)', width: '100%', textAlign: 'left', flexShrink: 0 }}>
             {sorted.map((p) => {
               const v = counts[p.id] || 0;
               const isWinner = state.reveal?.kind === 'familiar' && state.reveal.winnerIds.includes(p.id);
@@ -451,10 +456,10 @@ export const TorneoTv: React.FC<TorneoTvProps> = ({
                   style={{
                     display: 'flex',
                     alignItems: 'center',
-                    gap: 18,
-                    padding: '10px 20px',
+                    gap: 12,
+                    padding: 'clamp(4px, 0.7vh, 8px) 14px',
                     background: isWinner ? 'rgba(255, 204, 51, 0.2)' : 'rgba(6, 14, 29, 0.86)',
-                    border: `2.5px solid ${isWinner ? 'var(--gold)' : 'rgba(120,190,255,0.3)'}`,
+                    border: `2px solid ${isWinner ? 'var(--gold)' : 'rgba(120,190,255,0.3)'}`,
                     borderRadius: 10,
                   }}
                 >
@@ -463,13 +468,13 @@ export const TorneoTv: React.FC<TorneoTvProps> = ({
                     avatarUrl={p.avatar_url}
                     characterId={p.character_id}
                     color={p.color}
-                    size="sm"
+                    size="xs"
                     crown={isWinner}
                   />
-                  <div className="font-comic" style={{ width: 180, fontSize: '1.95rem', color: isWinner ? 'var(--gold)' : '#fff' }}>
+                  <div className="font-comic" style={{ width: sorted.length > 6 ? 110 : 150, fontSize: 'clamp(1.1rem, 2.2vh, 1.6rem)', color: isWinner ? 'var(--gold)' : '#fff', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                     {p.name}
                   </div>
-                  <div style={{ flex: 1, height: 28, background: '#040914', border: '2px solid rgba(155,220,255,0.35)', transform: 'skewX(-12deg)', overflow: 'hidden' }}>
+                  <div style={{ flex: 1, height: 'clamp(14px, 2vh, 22px)', background: '#040914', border: '2px solid rgba(155,220,255,0.35)', transform: 'skewX(-12deg)', overflow: 'hidden' }}>
                     <div
                       style={{
                         height: '100%',
@@ -479,7 +484,7 @@ export const TorneoTv: React.FC<TorneoTvProps> = ({
                       }}
                     />
                   </div>
-                  <div className="font-comic" style={{ width: 130, textAlign: 'right', fontSize: '2rem', color: isWinner ? 'var(--gold)' : '#fff' }}>
+                  <div className="font-comic" style={{ width: sorted.length > 6 ? 78 : 110, textAlign: 'right', fontSize: 'clamp(1.15rem, 2.2vh, 1.7rem)', color: isWinner ? 'var(--gold)' : '#fff', flexShrink: 0 }}>
                     {v} {v === 1 ? 'VOTO' : 'VOTOS'}
                   </div>
                 </div>

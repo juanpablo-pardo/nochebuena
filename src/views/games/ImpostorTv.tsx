@@ -75,9 +75,9 @@ export const ImpostorTv: React.FC<ImpostorTvProps> = ({
   }
 
   if (state.phase === 'secret') {
-    const avatarSize = players.length <= 4 ? 'hero' : players.length <= 8 ? 'xl' : 'lg';
+    const avatarSize = players.length <= 4 ? 'hero' : players.length <= 8 ? 'lg' : 'md';
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 18, flex: 1 }}>
+      <div className="tv-stage-fill">
         <div className="pixel-panel pixel-panel-cyan anime-speedlines">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 12 }}>
             <div className="comic-stamp" style={{ background: '#ffcc33', color: '#04070f', fontSize: '1.3rem', textShadow: 'none' }}>
@@ -148,18 +148,19 @@ export const ImpostorTv: React.FC<ImpostorTvProps> = ({
     };
 
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 16, flex: 1 }}>
+      <div className="tv-stage-fill">
         {/* Barra superior compacta del Host para anotar la palabra en directo */}
         <form
           onSubmit={handleSubmitClue}
           className="pixel-panel pixel-panel-gold"
           style={{
-            padding: '14px 20px',
+            padding: 'clamp(8px, 1.2vh, 14px) clamp(12px, 1.6vw, 20px)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
             flexWrap: 'wrap',
-            gap: 14,
+            gap: 10,
+            flexShrink: 0,
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
@@ -293,9 +294,9 @@ export const ImpostorTv: React.FC<ImpostorTvProps> = ({
   }
 
   if (state.phase === 'vote') {
-    const avatarSize = players.length <= 4 ? 'hero' : players.length <= 8 ? 'xl' : 'lg';
+    const avatarSize = players.length <= 4 ? 'hero' : players.length <= 8 ? 'lg' : 'md';
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 18, flex: 1 }}>
+      <div className="tv-stage-fill">
         <div className="pixel-panel pixel-panel-red anim-alarm">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 12 }}>
             <div className="font-comic pixel-red-glow" style={{ fontSize: '2.4rem' }}>

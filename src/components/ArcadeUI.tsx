@@ -210,24 +210,49 @@ export const ScoreboardView: React.FC<{
   const maxScore = Math.max(100, sorted[0]?.score || 100);
   const medals = ['🥇', '🥈', '🥉'];
 
+  const cols = compact ? 1 : sorted.length > 14 ? 3 : sorted.length > 6 ? 2 : 1;
+  const dense = !compact && sorted.length > 10;
+
   return (
     <div
       className="pixel-panel pixel-panel-gold anime-speedlines anim-pop"
-      style={compact ? undefined : { flex: 1, display: 'flex', flexDirection: 'column', padding: '26px 30px' }}
+      style={
+        compact
+          ? undefined
+          : {
+              flex: 1,
+              minHeight: 0,
+              overflow: 'hidden',
+              display: 'flex',
+              flexDirection: 'column',
+              padding: 'clamp(10px, 1.8vh, 22px) clamp(14px, 2vw, 26px)',
+            }
+      }
     >
       <div
         className="font-comic pixel-title-glow"
         style={{
           textAlign: 'center',
-          fontSize: compact ? '1.6rem' : 'clamp(2.4rem, 3.8vw, 3.4rem)',
-          marginBottom: compact ? 14 : 22,
+          fontSize: compact ? '1.6rem' : 'clamp(1.6rem, 3.2vh, 2.8rem)',
+          marginBottom: compact ? 12 : 'clamp(8px, 1.4vh, 18px)',
           letterSpacing: '0.07em',
+          flexShrink: 0,
         }}
       >
         {title}
       </div>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: compact ? 10 : 14, flex: 1, justifyContent: sorted.length <= 6 && !compact ? 'center' : 'flex-start' }}>
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
+          gap: compact ? 8 : 'clamp(6px, 1vh, 12px) clamp(10px, 1.4vw, 18px)',
+          flex: 1,
+          minHeight: 0,
+          alignContent: sorted.length <= 6 && !compact ? 'center' : 'stretch',
+          alignItems: 'stretch',
+        }}
+      >
         {sorted.map((p, idx) => {
           const delta = deltas?.[p.id] ?? 0;
           const pct = Math.max(6, Math.round((p.score / maxScore) * 100));
@@ -237,8 +262,13 @@ export const ScoreboardView: React.FC<{
               style={{
                 display: 'flex',
                 alignItems: 'center',
-                gap: compact ? 12 : 20,
-                padding: compact ? '10px 12px' : '16px 24px',
+                gap: compact ? 10 : dense ? 10 : 'clamp(10px, 1.2vw, 18px)',
+                padding: compact
+                  ? '8px 10px'
+                  : dense
+                    ? 'clamp(4px, 0.7vh, 9px) 12px'
+                    : 'clamp(6px, 1vh, 14px) clamp(12px, 1.4vw, 20px)',
+                minHeight: 0,
                 background:
                   idx === 0
                     ? 'linear-gradient(90deg, rgba(255, 195, 25, 0.24), rgba(12, 22, 44, 0.92))'
@@ -246,16 +276,23 @@ export const ScoreboardView: React.FC<{
                 border: `2.5px solid ${idx === 0 ? 'var(--gold)' : 'rgba(120, 190, 255, 0.35)'}`,
                 borderLeft: `6px solid ${p.color}`,
                 borderRadius: 10,
-                boxShadow: idx === 0 ? '0 0 26px rgba(255, 204, 51, 0.25)' : '0 4px 12px rgba(0,0,0,0.4)',
+                boxShadow: idx === 0 ? '0 0 22px rgba(255, 204, 51, 0.25)' : '0 4px 12px rgba(0,0,0,0.4)',
               }}
             >
               <div
                 className="font-comic"
                 style={{
-                  width: compact ? 38 : 54,
+                  width: compact ? 34 : dense ? 34 : 44,
                   textAlign: 'center',
-                  fontSize: compact ? (idx < 3 ? '1.7rem' : '1.4rem') : idx < 3 ? '2.5rem' : '1.9rem',
+                  fontSize: compact
+                    ? idx < 3
+                      ? '1.6rem'
+                      : '1.3rem'
+                    : idx < 3
+                      ? 'clamp(1.4rem, 2.8vh, 2.2rem)'
+                      : 'clamp(1.1rem, 2.2vh, 1.7rem)',
                   color: idx === 0 ? 'var(--gold)' : 'var(--text-muted)',
+                  flexShrink: 0,
                 }}
               >
                 {medals[idx] || `#${idx + 1}`}
@@ -266,19 +303,23 @@ export const ScoreboardView: React.FC<{
                 avatarUrl={p.avatar_url}
                 characterId={p.character_id}
                 color={p.color}
-                size={compact ? 'xs' : 'md'}
+                size={compact || dense || cols >= 2 ? 'xs' : 'sm'}
                 variant="slant"
                 crown={idx === 0}
               />
 
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, marginBottom: compact ? 4 : 8 }}>
+                <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, marginBottom: compact || dense ? 2 : 5 }}>
                   <span
                     className="font-display"
                     style={{
-                      fontSize: compact ? '1rem' : 'clamp(1.35rem, 2vw, 1.85rem)',
+                      fontSize: compact
+                        ? '0.96rem'
+                        : cols >= 3
+                          ? 'clamp(0.85rem, 1.5vh, 1.1rem)'
+                          : 'clamp(0.95rem, 2vh, 1.5rem)',
                       color: '#ffffff',
-                      textShadow: `0 0 12px ${p.color}`,
+                      textShadow: `0 0 10px ${p.color}`,
                       overflow: 'hidden',
                       textOverflow: 'ellipsis',
                       whiteSpace: 'nowrap',
@@ -287,7 +328,7 @@ export const ScoreboardView: React.FC<{
                     {p.name}
                   </span>
                   {p.is_bot && (
-                    <span style={{ fontSize: '0.72rem', color: 'var(--cyan)', fontWeight: 700 }}>
+                    <span style={{ fontSize: '0.62rem', color: 'var(--cyan)', fontWeight: 700, flexShrink: 0 }}>
                       [BOT]
                     </span>
                   )}
@@ -296,7 +337,7 @@ export const ScoreboardView: React.FC<{
                 {/* Barra de poder estilo anime */}
                 <div
                   style={{
-                    height: compact ? 8 : 16,
+                    height: compact || dense ? 7 : 'clamp(8px, 1.2vh, 14px)',
                     width: '100%',
                     background: 'rgba(255,255,255,0.08)',
                     transform: 'skewX(-16deg)',
@@ -308,7 +349,7 @@ export const ScoreboardView: React.FC<{
                       height: '100%',
                       width: `${pct}%`,
                       background: idx === 0 ? 'linear-gradient(90deg, #ff9900, #ffe66d)' : p.color,
-                      boxShadow: `0 0 12px ${p.color}`,
+                      boxShadow: `0 0 10px ${p.color}`,
                       transition: 'width 0.6s ease',
                     }}
                   />
@@ -321,9 +362,10 @@ export const ScoreboardView: React.FC<{
                   style={{
                     background: delta > 0 ? '#00d689' : '#ff2a55',
                     color: delta > 0 ? '#032117' : '#fff',
-                    fontSize: compact ? '0.95rem' : '1.25rem',
-                    padding: compact ? '3px 10px' : '5px 14px',
+                    fontSize: compact || dense ? '0.82rem' : 'clamp(0.85rem, 1.6vh, 1.15rem)',
+                    padding: compact || dense ? '2px 7px' : '3px 10px',
                     textShadow: 'none',
+                    flexShrink: 0,
                   }}
                 >
                   {delta > 0 ? `+${delta}` : delta}
@@ -334,10 +376,11 @@ export const ScoreboardView: React.FC<{
                 className="font-comic"
                 style={{
                   color: 'var(--gold)',
-                  fontSize: compact ? '1.5rem' : '2rem',
-                  minWidth: 82,
+                  fontSize: compact ? '1.4rem' : 'clamp(1.3rem, 2.6vh, 1.9rem)',
+                  minWidth: compact || dense ? 56 : 74,
                   textAlign: 'right',
                   textShadow: '2px 2px 0 #04070f',
+                  flexShrink: 0,
                 }}
               >
                 {p.score}
