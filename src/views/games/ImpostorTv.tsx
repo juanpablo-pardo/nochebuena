@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ImpostorState, Player, Submission } from '../../types/game';
 import { PixelAvatar } from '../../components/PixelAvatar';
 import { CountdownBar, ScoreboardView } from '../../components/ArcadeUI';
+import { useAutoFitGrid } from '../../lib/useAutoFitGrid';
 
 interface ImpostorTvProps {
   state: ImpostorState;
@@ -22,6 +23,25 @@ export const ImpostorTv: React.FC<ImpostorTvProps> = ({
 }) => {
   const [clueInput, setClueInput] = useState('');
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const stageRef = useRef<HTMLDivElement | null>(null);
+
+  const stageItemCount =
+    state.phase === 'clues' ? state.turnOrder.length : players.length;
+  const stageExtraHeight =
+    state.phase === 'clues'
+      ? 86
+      : state.phase === 'vote'
+        ? 54
+        : state.phase === 'reveal'
+          ? 36
+          : 16;
+  const stageFit = useAutoFitGrid(stageRef, stageItemCount, {
+    extraHeight: stageExtraHeight,
+    minSize: 74,
+    maxSize: state.phase === 'reveal' ? 190 : 300,
+    gapX: 22,
+    gapY: 14,
+  });
 
   const playerById = (id: string) => players.find((p) => p.id === id);
   const submittedIds = new Set(submissions.map((s) => s.player_id));
@@ -75,58 +95,65 @@ export const ImpostorTv: React.FC<ImpostorTvProps> = ({
   }
 
   if (state.phase === 'secret') {
-    const avatarSize = players.length <= 4 ? 'hero' : players.length <= 8 ? 'lg' : 'md';
     return (
       <div className="tv-stage-fill">
-        <div className="pixel-panel pixel-panel-cyan anime-speedlines">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 12 }}>
-            <div className="comic-stamp" style={{ background: '#ffcc33', color: '#04070f', fontSize: '1.3rem', textShadow: 'none' }}>
+        <div className="pixel-panel pixel-panel-cyan anime-speedlines" style={{ padding: 'clamp(10px, 1.5vh, 18px) 22px', flexShrink: 0 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 8 }}>
+            <div className="comic-stamp" style={{ background: '#ffcc33', color: '#04070f', fontSize: 'clamp(1rem, 2vh, 1.3rem)', textShadow: 'none' }}>
               📂 CATEGORÍA: {state.wordEntry.category.toUpperCase()}
             </div>
-            <div className="comic-stamp" style={{ background: '#00e694', color: '#032117', fontSize: '1.25rem', textShadow: 'none' }}>
+            <div className="comic-stamp" style={{ background: '#00e694', color: '#032117', fontSize: 'clamp(0.95rem, 1.9vh, 1.25rem)', textShadow: 'none' }}>
               {submittedIds.size} / {players.length} LISTOS
             </div>
           </div>
-          <div className="font-display" style={{ fontSize: '1.45rem', color: '#fff', marginBottom: 12 }}>
+          <div className="font-display" style={{ fontSize: 'clamp(1rem, 2vh, 1.4rem)', color: '#fff', marginBottom: 10 }}>
             📱 ¡Mirad vuestra palabra en el móvil, ocultadla y pulsad “¡LISTO!”!
           </div>
           <CountdownBar endsAt={state.phaseEndsAt} totalSeconds={totalSeconds} playTicks onExpire={onNext} />
         </div>
 
-        {/* Escenario orgánico abierto sin cajas */}
-        <div className="organic-stage-grid">
-          {players.map((p) => {
-            const done = submittedIds.has(p.id);
-            return (
-              <div
-                key={p.id}
-                className="organic-fighter"
-                style={{ '--fighter-color': p.color, opacity: done ? 1 : 0.72 } as React.CSSProperties}
-              >
-                <PixelAvatar
-                  name={p.name}
-                  avatarUrl={p.avatar_url}
-                  characterId={p.character_id}
-                  color={p.color}
-                  size={avatarSize}
-                  variant="hero"
-                  readyBadge={done}
-                  bounce={done}
-                />
+        {/* Escenario orgánico abierto al tamaño MÁXIMO */}
+        <div
+          ref={stageRef}
+          style={{ flex: 1, minHeight: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}
+        >
+          <div
+            className="organic-stage-grid"
+            style={{ maxWidth: stageFit.rowMaxWidth, gap: `${stageFit.gapY}px ${stageFit.gapX}px`, padding: 6 }}
+          >
+            {players.map((p) => {
+              const done = submittedIds.has(p.id);
+              return (
                 <div
-                  className="fighter-name-3d-overlay"
-                  style={{ fontSize: players.length <= 5 ? '3.3rem' : '2.5rem', marginTop: -44 }}
+                  key={p.id}
+                  className="organic-fighter"
+                  style={{ '--fighter-color': p.color, opacity: done ? 1 : 0.78 } as React.CSSProperties}
                 >
-                  {p.name}
+                  <PixelAvatar
+                    name={p.name}
+                    avatarUrl={p.avatar_url}
+                    characterId={p.character_id}
+                    color={p.color}
+                    pixelSize={stageFit.avatarSize}
+                    variant="hero"
+                    readyBadge={done}
+                    bounce={done}
+                  />
+                  <div
+                    className="fighter-name-3d-overlay"
+                    style={{ fontSize: stageFit.nameFontSize, marginTop: stageFit.nameMarginTop }}
+                  >
+                    {p.name}
+                  </div>
                 </div>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
         </div>
 
-        <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-          <button className="arcade-btn arcade-btn-gold arcade-btn-lg" onClick={onNext}>
-            <span className="font-comic" style={{ fontSize: '1.85rem' }}>
+        <div style={{ display: 'flex', justifyContent: 'flex-end', flexShrink: 0 }}>
+          <button className="arcade-btn arcade-btn-gold" style={{ padding: '10px 24px' }} onClick={onNext}>
+            <span className="font-comic" style={{ fontSize: 'clamp(1.35rem, 2.5vh, 1.85rem)' }}>
               EMPEZAR RONDA DE PALABRAS 🗣️
             </span>
           </button>
@@ -139,8 +166,6 @@ export const ImpostorTv: React.FC<ImpostorTvProps> = ({
     const activeTurnId = state.turnOrder[state.currentTurnIndex] || state.turnOrder[0];
     const speaker = playerById(activeTurnId);
     const isLastOfLap = state.currentTurnIndex >= state.turnOrder.length - 1;
-    const avatarSize =
-      state.turnOrder.length <= 4 ? 'hero' : state.turnOrder.length <= 8 ? 'xl' : 'lg';
 
     const handleSubmitClue = (e: React.FormEvent) => {
       e.preventDefault();
@@ -164,15 +189,15 @@ export const ImpostorTv: React.FC<ImpostorTvProps> = ({
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-            <span className="comic-stamp" style={{ background: '#ffcc33', color: '#04070f', fontSize: '1.3rem', textShadow: 'none' }}>
+            <span className="comic-stamp" style={{ background: '#ffcc33', color: '#04070f', fontSize: '1.25rem', textShadow: 'none' }}>
               📂 {state.wordEntry.category.toUpperCase()}
             </span>
-            <span className="pixel-badge" style={{ color: 'var(--cyan)', fontSize: '0.92rem' }}>
+            <span className="pixel-badge" style={{ color: 'var(--cyan)', fontSize: '0.9rem' }}>
               VUELTA #{state.clueLap}
             </span>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flex: 1, minWidth: 320, maxWidth: 740 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flex: 1, minWidth: 300, maxWidth: 740 }}>
             <input
               ref={inputRef}
               className="arcade-input"
@@ -180,10 +205,10 @@ export const ImpostorTv: React.FC<ImpostorTvProps> = ({
               placeholder={`🎙️ Anota la palabra que dice ${speaker?.name || ''}... (Enter)`}
               value={clueInput}
               onChange={(e) => setClueInput(e.target.value)}
-              style={{ flex: 1, fontSize: '1.2rem', padding: '12px 16px' }}
+              style={{ flex: 1, fontSize: '1.15rem', padding: '10px 14px' }}
             />
             <button type="submit" className="arcade-btn arcade-btn-green">
-              <span className="font-comic" style={{ fontSize: '1.5rem' }}>
+              <span className="font-comic" style={{ fontSize: '1.45rem' }}>
                 {isLastOfLap
                   ? clueInput.trim()
                     ? '💾 GUARDAR · NUEVA VUELTA'
@@ -196,162 +221,172 @@ export const ImpostorTv: React.FC<ImpostorTvProps> = ({
           </div>
 
           <button type="button" className="arcade-btn arcade-btn-red" onClick={onNext}>
-            <span className="font-comic" style={{ fontSize: '1.45rem' }}>
+            <span className="font-comic" style={{ fontSize: '1.4rem' }}>
               🚨 VOTAR
             </span>
           </button>
         </form>
 
-        {/* GRAN ESCENARIO ORGÁNICO SIN CAJAS: PERSONAJES GIGANTES + SUS PALABRAS FLOTANDO */}
-        <div className="organic-stage-grid">
-          {state.turnOrder.map((pid, idx) => {
-            const p = playerById(pid);
-            if (!p) return null;
-            const words = cluesMap[pid] || [];
-            const isCurrent = idx === state.currentTurnIndex;
+        {/* GRAN ESCENARIO ORGÁNICO SIN CAJAS: PERSONAJES AL TAMAÑO MÁXIMO + PALABRAS FLOTANDO */}
+        <div
+          ref={stageRef}
+          style={{ flex: 1, minHeight: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}
+        >
+          <div
+            className="organic-stage-grid"
+            style={{ maxWidth: stageFit.rowMaxWidth, gap: `${stageFit.gapY}px ${stageFit.gapX}px`, padding: 6 }}
+          >
+            {state.turnOrder.map((pid, idx) => {
+              const p = playerById(pid);
+              if (!p) return null;
+              const words = cluesMap[pid] || [];
+              const isCurrent = idx === state.currentTurnIndex;
 
-            return (
-              <div
-                key={pid}
-                className={`organic-fighter ${isCurrent ? 'is-speaking' : 'is-dimmed'}`}
-                style={
-                  {
-                    '--fighter-color': p.color,
-                    animationDelay: `${(idx % 6) * 0.05}s`,
-                  } as React.CSSProperties
-                }
-              >
-                {/* Etiqueta flotante del hablante actual */}
-                <div style={{ minHeight: 38, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 4 }}>
-                  {isCurrent && (
-                    <span
-                      className="comic-stamp anim-pop"
-                      style={{
-                        background: '#00d9ff',
-                        color: '#04070f',
-                        fontSize: '1.18rem',
-                        textShadow: 'none',
-                      }}
-                    >
-                      🎙️ ¡TURNO DE {p.name}!
-                    </span>
-                  )}
-                </div>
-
-                {/* Personaje recortado GIGANTE y libre, sin caja */}
-                <PixelAvatar
-                  name={p.name}
-                  avatarUrl={p.avatar_url}
-                  characterId={p.character_id}
-                  color={p.color}
-                  size={isCurrent && state.turnOrder.length <= 8 ? 'hero' : avatarSize}
-                  variant="hero"
-                  bounce={isCurrent}
-                />
-
-                {/* Nombre 3D gigante por encima */}
+              return (
                 <div
-                  className="fighter-name-3d-overlay"
-                  style={{
-                    fontSize:
-                      isCurrent
-                        ? '3.7rem'
-                        : state.turnOrder.length <= 5
-                          ? '3.2rem'
-                          : '2.5rem',
-                    marginTop: -46,
-                  }}
+                  key={pid}
+                  className={`organic-fighter ${isCurrent ? 'is-speaking' : 'is-dimmed'}`}
+                  style={
+                    {
+                      '--fighter-color': p.color,
+                      animationDelay: `${(idx % 6) * 0.05}s`,
+                    } as React.CSSProperties
+                  }
                 >
-                  {p.name}
-                </div>
-
-                {/* Bocadillos de cómic grandes flotando debajo con las palabras dichas */}
-                <div className="comic-clue-stack">
-                  {words.length > 0 ? (
-                    words.map((w, wi) => (
-                      <span key={`${w}_${wi}`} className="comic-clue-chip">
-                        “{w}”
+                  {/* Etiqueta flotante del hablante actual */}
+                  <div style={{ minHeight: 30, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 2 }}>
+                    {isCurrent && (
+                      <span
+                        className="comic-stamp anim-pop"
+                        style={{
+                          background: '#00d9ff',
+                          color: '#04070f',
+                          fontSize: 'clamp(0.88rem, 1.6vh, 1.15rem)',
+                          textShadow: 'none',
+                        }}
+                      >
+                        🎙️ ¡TURNO DE {p.name}!
                       </span>
-                    ))
-                  ) : (
-                    <span
-                      style={{
-                        fontSize: '0.88rem',
-                        color: isCurrent ? 'var(--gold)' : 'var(--text-muted)',
-                        fontWeight: 700,
-                      }}
-                    >
-                      {isCurrent ? 'Esperando su palabra...' : `Turno #${idx + 1}`}
-                    </span>
-                  )}
+                    )}
+                  </div>
+
+                  {/* Personaje recortado al tamaño MÁXIMO */}
+                  <PixelAvatar
+                    name={p.name}
+                    avatarUrl={p.avatar_url}
+                    characterId={p.character_id}
+                    color={p.color}
+                    pixelSize={stageFit.avatarSize}
+                    variant="hero"
+                    bounce={isCurrent}
+                  />
+
+                  {/* Nombre 3D proporcional */}
+                  <div
+                    className="fighter-name-3d-overlay"
+                    style={{
+                      fontSize: stageFit.nameFontSize,
+                      marginTop: stageFit.nameMarginTop,
+                    }}
+                  >
+                    {p.name}
+                  </div>
+
+                  {/* Bocadillos de cómic flotando debajo con las palabras dichas */}
+                  <div className="comic-clue-stack" style={{ marginTop: 6 }}>
+                    {words.length > 0 ? (
+                      words.map((w, wi) => (
+                        <span key={`${w}_${wi}`} className="comic-clue-chip" style={{ fontSize: 'clamp(0.88rem, 1.6vh, 1.15rem)', padding: '4px 12px' }}>
+                          “{w}”
+                        </span>
+                      ))
+                    ) : (
+                      <span
+                        style={{
+                          fontSize: '0.8rem',
+                          color: isCurrent ? 'var(--gold)' : 'var(--text-muted)',
+                          fontWeight: 700,
+                        }}
+                      >
+                        {isCurrent ? 'Esperando su palabra...' : `Turno #${idx + 1}`}
+                      </span>
+                    )}
+                  </div>
                 </div>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
         </div>
       </div>
     );
   }
 
   if (state.phase === 'vote') {
-    const avatarSize = players.length <= 4 ? 'hero' : players.length <= 8 ? 'lg' : 'md';
     return (
       <div className="tv-stage-fill">
-        <div className="pixel-panel pixel-panel-red anim-alarm">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 12 }}>
-            <div className="font-comic pixel-red-glow" style={{ fontSize: '2.4rem' }}>
+        <div className="pixel-panel pixel-panel-red anim-alarm" style={{ padding: 'clamp(10px, 1.4vh, 18px) 22px', flexShrink: 0 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 10 }}>
+            <div className="font-comic pixel-red-glow" style={{ fontSize: 'clamp(1.4rem, 3vh, 2.3rem)' }}>
               🚨 ¡VOTAD EN EL MÓVIL QUIÉN TENÍA LA PALABRA DISTINTA!
             </div>
-            <div className="comic-stamp" style={{ background: '#ffcc33', color: '#04070f', fontSize: '1.25rem', textShadow: 'none' }}>
+            <div className="comic-stamp" style={{ background: '#ffcc33', color: '#04070f', fontSize: 'clamp(0.95rem, 1.8vh, 1.25rem)', textShadow: 'none' }}>
               {submittedIds.size} / {players.length} VOTOS
             </div>
           </div>
           <CountdownBar endsAt={state.phaseEndsAt} totalSeconds={totalSeconds} playTicks onExpire={onNext} />
         </div>
 
-        {/* Personajes GIGANTES y libres con sus palabras flotando mientras votan */}
-        <div className="organic-stage-grid">
-          {players.map((p) => {
-            const voted = submittedIds.has(p.id);
-            const words = cluesMap[p.id] || [];
-            return (
-              <div
-                key={p.id}
-                className="organic-fighter"
-                style={{ '--fighter-color': p.color } as React.CSSProperties}
-              >
-                <PixelAvatar
-                  name={p.name}
-                  avatarUrl={p.avatar_url}
-                  characterId={p.character_id}
-                  color={p.color}
-                  size={avatarSize}
-                  variant="hero"
-                  readyBadge={voted}
-                />
+        {/* Personajes al tamaño MÁXIMO con sus palabras flotando mientras votan */}
+        <div
+          ref={stageRef}
+          style={{ flex: 1, minHeight: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}
+        >
+          <div
+            className="organic-stage-grid"
+            style={{ maxWidth: stageFit.rowMaxWidth, gap: `${stageFit.gapY}px ${stageFit.gapX}px`, padding: 6 }}
+          >
+            {players.map((p) => {
+              const voted = submittedIds.has(p.id);
+              const words = cluesMap[p.id] || [];
+              return (
                 <div
-                  className="fighter-name-3d-overlay"
-                  style={{ fontSize: players.length <= 5 ? '3.1rem' : '2.4rem', marginTop: -44 }}
+                  key={p.id}
+                  className="organic-fighter"
+                  style={{ '--fighter-color': p.color } as React.CSSProperties}
                 >
-                  {p.name}
-                </div>
-                {words.length > 0 && (
-                  <div className="comic-clue-stack">
-                    {words.map((w, wi) => (
-                      <span key={`${w}_${wi}`} className="comic-clue-chip" style={{ fontSize: '1.08rem', padding: '6px 12px' }}>
-                        “{w}”
-                      </span>
-                    ))}
+                  <PixelAvatar
+                    name={p.name}
+                    avatarUrl={p.avatar_url}
+                    characterId={p.character_id}
+                    color={p.color}
+                    pixelSize={stageFit.avatarSize}
+                    variant="hero"
+                    readyBadge={voted}
+                  />
+                  <div
+                    className="fighter-name-3d-overlay"
+                    style={{ fontSize: stageFit.nameFontSize, marginTop: stageFit.nameMarginTop }}
+                  >
+                    {p.name}
                   </div>
-                )}
-              </div>
-            );
-          })}
+                  {words.length > 0 && (
+                    <div className="comic-clue-stack" style={{ marginTop: 4 }}>
+                      {words.map((w, wi) => (
+                        <span key={`${w}_${wi}`} className="comic-clue-chip" style={{ fontSize: 'clamp(0.84rem, 1.5vh, 1.05rem)', padding: '4px 10px' }}>
+                          “{w}”
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
         </div>
 
-        <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-          <button className="arcade-btn arcade-btn-red arcade-btn-lg" onClick={onNext}>
-            <span className="font-comic" style={{ fontSize: '1.85rem' }}>
+        <div style={{ display: 'flex', justifyContent: 'flex-end', flexShrink: 0 }}>
+          <button className="arcade-btn arcade-btn-red" style={{ padding: '10px 24px' }} onClick={onNext}>
+            <span className="font-comic" style={{ fontSize: 'clamp(1.35rem, 2.5vh, 1.8rem)' }}>
               DESENMASCARAR AHORA ⏭
             </span>
           </button>

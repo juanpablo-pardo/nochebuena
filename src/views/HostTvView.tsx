@@ -24,6 +24,7 @@ import {
   togglePlayerTeam,
 } from '../lib/gameEngine';
 import { sound } from '../lib/sound';
+import { useAutoFitGrid } from '../lib/useAutoFitGrid';
 import {
   ActiveGameState,
   EMPTY_STATS,
@@ -94,6 +95,14 @@ export const HostTvView: React.FC<HostTvViewProps> = ({
   const lastPhaseSigRef = useRef<string>('');
   const autoAdvanceLockRef = useRef<string>('');
   const processedActionIdsRef = useRef<Set<string>>(new Set());
+  const lobbyArenaRef = useRef<HTMLDivElement | null>(null);
+  const lobbyFit = useAutoFitGrid(lobbyArenaRef, players.length, {
+    extraHeight: 38,
+    minSize: 78,
+    maxSize: 310,
+    gapX: 20,
+    gapY: 12,
+  });
 
   const triggerShake = useCallback(() => {
     setShaking(false);
@@ -1581,74 +1590,80 @@ export const HostTvView: React.FC<HostTvViewProps> = ({
                 </div>
               </div>
             ) : (
-              <div className="arena-fighters-grid">
-                {players.map((p, idx) => (
-                  <div
-                    key={p.id}
-                    className="arena-fighter-stage"
-                    style={
-                      {
-                        '--fighter-color': p.color,
-                        animationDelay: `${(idx % 6) * 0.06}s`,
-                      } as React.CSSProperties
-                    }
-                  >
-                    {/* Botón discreto al pasar el ratón para quitar jugador */}
-                    <button
-                      type="button"
-                      className="arena-fighter-kick"
-                      onClick={() => handleKickPlayer(p.id)}
-                      title={`Quitar a ${p.name}`}
-                    >
-                      ×
-                    </button>
-
-                    {/* Personaje libre sobre el escenario, escalado para que quepan todos */}
-                    <PixelAvatar
-                      name={p.name}
-                      avatarUrl={p.avatar_url}
-                      characterId={p.character_id}
-                      color={p.color}
-                      size={
-                        players.length <= 4
-                          ? 'hero'
-                          : players.length <= 8
-                            ? 'lg'
-                            : players.length <= 15
-                              ? 'md'
-                              : 'sm'
-                      }
-                      variant="hero"
-                      bounce
-                    />
-
-                    {/* Texto 3D grandilocuente POR ENCIMA del personaje */}
+              <div
+                ref={lobbyArenaRef}
+                style={{
+                  flex: 1,
+                  minHeight: 0,
+                  width: '100%',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  overflow: 'hidden',
+                }}
+              >
+                <div
+                  className="arena-fighters-grid"
+                  style={{
+                    maxWidth: lobbyFit.rowMaxWidth,
+                    gap: `${lobbyFit.gapY}px ${lobbyFit.gapX}px`,
+                    padding: 4,
+                  }}
+                >
+                  {players.map((p, idx) => (
                     <div
-                      className="fighter-name-3d-overlay"
-                      style={{
-                        fontSize:
-                          players.length <= 4
-                            ? 'clamp(2rem, 3.6vh, 3rem)'
-                            : players.length <= 8
-                              ? 'clamp(1.65rem, 2.8vh, 2.3rem)'
-                              : players.length <= 15
-                                ? 'clamp(1.3rem, 2.2vh, 1.85rem)'
-                                : 'clamp(1.05rem, 1.8vh, 1.45rem)',
-                        marginTop: players.length <= 8 ? -32 : -22,
-                      }}
+                      key={p.id}
+                      className="arena-fighter-stage"
+                      style={
+                        {
+                          '--fighter-color': p.color,
+                          animationDelay: `${(idx % 6) * 0.06}s`,
+                          padding: '2px 2px 4px',
+                        } as React.CSSProperties
+                      }
                     >
-                      {p.name}
-                    </div>
+                      {/* Botón discreto al pasar el ratón para quitar jugador */}
+                      <button
+                        type="button"
+                        className="arena-fighter-kick"
+                        onClick={() => handleKickPlayer(p.id)}
+                        title={`Quitar a ${p.name}`}
+                      >
+                        ×
+                      </button>
 
-                    {(p.score > 0 || p.is_bot) && (
-                      <div className="fighter-pts-pill">
-                        {p.score > 0 ? `${p.score} PTS` : ''}
-                        {p.score > 0 && p.is_bot ? ' · ' : ''}
-                        {p.is_bot ? 'BOT' : ''}
+                      {/* Personaje al tamaño MÁXIMO que cabe en la arena */}
+                      <PixelAvatar
+                        name={p.name}
+                        avatarUrl={p.avatar_url}
+                        characterId={p.character_id}
+                        color={p.color}
+                        pixelSize={lobbyFit.avatarSize}
+                        variant="hero"
+                        bounce
+                      />
+
+                      {/* Texto 3D proporcional sobre el personaje */}
+                      <div
+                        className="fighter-name-3d-overlay"
+                        style={{
+                          fontSize: lobbyFit.nameFontSize,
+                          marginTop: lobbyFit.nameMarginTop,
+                        }}
+                      >
+                        {p.name}
                       </div>
-                    )}
-                  </div>
-                ))}
+
+                      {(p.score > 0 || p.is_bot) && (
+                        <div className="fighter-pts-pill">
+                          {p.score > 0 ? `${p.score} PTS` : ''}
+                          {p.score > 0 && p.is_bot ? ' · ' : ''}
+                          {p.is_bot ? 'BOT' : ''}
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
           </div>

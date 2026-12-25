@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { Player, Submission, TorneoState } from '../../types/game';
 import { PixelAvatar } from '../../components/PixelAvatar';
 import { CountdownBar, ScoreboardView } from '../../components/ArcadeUI';
+import { useAutoFitGrid } from '../../lib/useAutoFitGrid';
 
 interface TorneoTvProps {
   state: TorneoState;
@@ -33,6 +34,14 @@ export const TorneoTv: React.FC<TorneoTvProps> = ({
 }) => {
   const submittedIds = new Set(submissions.map((s) => s.player_id));
   const isTrivia = state.roundKind === 'trivia' && Boolean(state.trivia);
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const stageFit = useAutoFitGrid(stageRef, players.length, {
+    extraHeight: 16,
+    minSize: 74,
+    maxSize: 300,
+    gapX: 22,
+    gapY: 14,
+  });
 
   if (state.phase === 'intro') {
     return (
@@ -226,34 +235,42 @@ export const TorneoTv: React.FC<TorneoTvProps> = ({
           <CountdownBar endsAt={state.phaseEndsAt} totalSeconds={totalSeconds} playTicks onExpire={onNext} />
         </div>
 
-        <div className="organic-stage-grid">
-          {players.map((p) => {
-            const done = submittedIds.has(p.id);
-            return (
-              <div
-                key={p.id}
-                className="organic-fighter"
-                style={{ '--fighter-color': p.color } as React.CSSProperties}
-              >
-                <PixelAvatar
-                  name={p.name}
-                  avatarUrl={p.avatar_url}
-                  characterId={p.character_id}
-                  color={p.color}
-                  size={players.length <= 5 ? 'hero' : players.length <= 8 ? 'xl' : 'lg'}
-                  variant="hero"
-                  readyBadge={done}
-                  bounce={done}
-                />
+        <div
+          ref={stageRef}
+          style={{ flex: 1, minHeight: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}
+        >
+          <div
+            className="organic-stage-grid"
+            style={{ maxWidth: stageFit.rowMaxWidth, gap: `${stageFit.gapY}px ${stageFit.gapX}px`, padding: 6 }}
+          >
+            {players.map((p) => {
+              const done = submittedIds.has(p.id);
+              return (
                 <div
-                  className="fighter-name-3d-overlay"
-                  style={{ fontSize: players.length <= 5 ? '3.3rem' : '2.5rem', marginTop: -44 }}
+                  key={p.id}
+                  className="organic-fighter"
+                  style={{ '--fighter-color': p.color } as React.CSSProperties}
                 >
-                  {p.name}
+                  <PixelAvatar
+                    name={p.name}
+                    avatarUrl={p.avatar_url}
+                    characterId={p.character_id}
+                    color={p.color}
+                    pixelSize={stageFit.avatarSize}
+                    variant="hero"
+                    readyBadge={done}
+                    bounce={done}
+                  />
+                  <div
+                    className="fighter-name-3d-overlay"
+                    style={{ fontSize: stageFit.nameFontSize, marginTop: stageFit.nameMarginTop }}
+                  >
+                    {p.name}
+                  </div>
                 </div>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
         </div>
 
         <div style={{ display: 'flex', justifyContent: 'flex-end' }}>

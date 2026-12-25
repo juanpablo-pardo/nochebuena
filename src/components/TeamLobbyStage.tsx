@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { Player, TEAM_META, TeamId } from '../types/game';
 import { PixelAvatar } from './PixelAvatar';
+import { useAutoFitGrid } from '../lib/useAutoFitGrid';
 
 interface TeamLobbyStageProps {
   title: string;
@@ -92,6 +93,10 @@ export const TeamLobbyStage: React.FC<TeamLobbyStageProps> = ({
 
   const fuegoPlayers = getRoster('fuego');
   const rayoPlayers = getRoster('rayo');
+  const fuegoRef = useRef<HTMLDivElement | null>(null);
+  const rayoRef = useRef<HTMLDivElement | null>(null);
+  const fuegoFit = useAutoFitGrid(fuegoRef, fuegoPlayers.length, { extraHeight: 16, minSize: 72, maxSize: 250, gapX: 16, gapY: 10 });
+  const rayoFit = useAutoFitGrid(rayoRef, rayoPlayers.length, { extraHeight: 16, minSize: 72, maxSize: 250, gapX: 16, gapY: 10 });
 
   return (
     <div className="tv-stage-fill">
@@ -124,35 +129,40 @@ export const TeamLobbyStage: React.FC<TeamLobbyStageProps> = ({
               {TEAM_META.fuego.emoji} {TEAM_META.fuego.name} · KIMONO ROJO ({fuegoPlayers.length})
             </span>
           </div>
-          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', alignContent: 'center', gap: 18, flex: 1 }}>
-            {fuegoPlayers.map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                onClick={() => onTogglePlayerTeam(p.id)}
-                title={`Mover a ${p.name} a Dojo Rayo`}
-                className="arena-fighter-stage"
-                style={{
-                  background: 'transparent',
-                  border: 'none',
-                  cursor: 'pointer',
-                  '--fighter-color': TEAM_META.fuego.kimonoHex,
-                } as React.CSSProperties}
-              >
-                <PixelAvatar
-                  name={p.name}
-                  avatarUrl={p.avatar_url}
-                  characterId={p.character_id}
-                  color={TEAM_META.fuego.kimonoHex}
-                  size={fuegoPlayers.length <= 4 ? 'hero' : fuegoPlayers.length <= 6 ? 'xl' : 'lg'}
-                  variant="hero"
-                  bounce
-                />
-                <div className="fighter-name-3d-overlay" style={{ fontSize: fuegoPlayers.length <= 4 ? '2.8rem' : '2.2rem', marginTop: -40 }}>
-                  {p.name}
-                </div>
-              </button>
-            ))}
+          <div
+            ref={fuegoRef}
+            style={{ flex: 1, minHeight: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}
+          >
+            <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', gap: `${fuegoFit.gapY}px ${fuegoFit.gapX}px`, maxWidth: fuegoFit.rowMaxWidth }}>
+              {fuegoPlayers.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => onTogglePlayerTeam(p.id)}
+                  title={`Mover a ${p.name} a Dojo Rayo`}
+                  className="arena-fighter-stage"
+                  style={{
+                    background: 'transparent',
+                    border: 'none',
+                    cursor: 'pointer',
+                    '--fighter-color': TEAM_META.fuego.kimonoHex,
+                  } as React.CSSProperties}
+                >
+                  <PixelAvatar
+                    name={p.name}
+                    avatarUrl={p.avatar_url}
+                    characterId={p.character_id}
+                    color={TEAM_META.fuego.kimonoHex}
+                    pixelSize={fuegoFit.avatarSize}
+                    variant="hero"
+                    bounce
+                  />
+                  <div className="fighter-name-3d-overlay" style={{ fontSize: fuegoFit.nameFontSize, marginTop: fuegoFit.nameMarginTop }}>
+                    {p.name}
+                  </div>
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 
@@ -170,35 +180,40 @@ export const TeamLobbyStage: React.FC<TeamLobbyStageProps> = ({
               {TEAM_META.rayo.emoji} {TEAM_META.rayo.name} · KIMONO AZUL ({rayoPlayers.length})
             </span>
           </div>
-          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', alignContent: 'center', gap: 18, flex: 1 }}>
-            {rayoPlayers.map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                onClick={() => onTogglePlayerTeam(p.id)}
-                title={`Mover a ${p.name} a Dojo Fuego`}
-                className="arena-fighter-stage"
-                style={{
-                  background: 'transparent',
-                  border: 'none',
-                  cursor: 'pointer',
-                  '--fighter-color': TEAM_META.rayo.kimonoHex,
-                } as React.CSSProperties}
-              >
-                <PixelAvatar
-                  name={p.name}
-                  avatarUrl={p.avatar_url}
-                  characterId={p.character_id}
-                  color={TEAM_META.rayo.kimonoHex}
-                  size={rayoPlayers.length <= 4 ? 'hero' : rayoPlayers.length <= 6 ? 'xl' : 'lg'}
-                  variant="hero"
-                  bounce
-                />
-                <div className="fighter-name-3d-overlay" style={{ fontSize: rayoPlayers.length <= 4 ? '2.8rem' : '2.2rem', marginTop: -40 }}>
-                  {p.name}
-                </div>
-              </button>
-            ))}
+          <div
+            ref={rayoRef}
+            style={{ flex: 1, minHeight: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}
+          >
+            <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', gap: `${rayoFit.gapY}px ${rayoFit.gapX}px`, maxWidth: rayoFit.rowMaxWidth }}>
+              {rayoPlayers.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => onTogglePlayerTeam(p.id)}
+                  title={`Mover a ${p.name} a Dojo Fuego`}
+                  className="arena-fighter-stage"
+                  style={{
+                    background: 'transparent',
+                    border: 'none',
+                    cursor: 'pointer',
+                    '--fighter-color': TEAM_META.rayo.kimonoHex,
+                  } as React.CSSProperties}
+                >
+                  <PixelAvatar
+                    name={p.name}
+                    avatarUrl={p.avatar_url}
+                    characterId={p.character_id}
+                    color={TEAM_META.rayo.kimonoHex}
+                    pixelSize={rayoFit.avatarSize}
+                    variant="hero"
+                    bounce
+                  />
+                  <div className="fighter-name-3d-overlay" style={{ fontSize: rayoFit.nameFontSize, marginTop: rayoFit.nameMarginTop }}>
+                    {p.name}
+                  </div>
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       </div>

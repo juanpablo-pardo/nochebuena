@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { Player, Submission, VerdadState } from '../../types/game';
 import { PixelAvatar } from '../../components/PixelAvatar';
 import { CountdownBar, ScoreboardView } from '../../components/ArcadeUI';
+import { useAutoFitGrid } from '../../lib/useAutoFitGrid';
 
 interface VerdadTvProps {
   state: VerdadState;
@@ -21,6 +22,14 @@ export const VerdadTv: React.FC<VerdadTvProps> = ({
   const playerById = (id: string) => players.find((p) => p.id === id);
   const protagonist = playerById(state.protagonistId);
   const submittedIds = new Set(submissions.map((s) => s.player_id));
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const stageFit = useAutoFitGrid(stageRef, players.length, {
+    extraHeight: 38,
+    minSize: 74,
+    maxSize: 290,
+    gapX: 20,
+    gapY: 14,
+  });
 
   if (state.phase === 'intro') {
     return (
@@ -96,40 +105,48 @@ export const VerdadTv: React.FC<VerdadTvProps> = ({
           <CountdownBar endsAt={state.phaseEndsAt} totalSeconds={totalSeconds} playTicks onExpire={onNext} />
         </div>
 
-        {/* Escenario orgánico abierto sin cajas */}
-        <div className="organic-stage-grid">
-          {players.map((p) => {
-            const done = submittedIds.has(p.id);
-            const isProta = p.id === state.protagonistId;
-            return (
-              <div
-                key={p.id}
-                className="organic-fighter"
-                style={{ '--fighter-color': isProta ? '#ffcc33' : p.color, opacity: done ? 1 : 0.78 } as React.CSSProperties}
-              >
-                <PixelAvatar
-                  name={p.name}
-                  avatarUrl={p.avatar_url}
-                  characterId={p.character_id}
-                  color={p.color}
-                  size={players.length <= 5 ? 'hero' : players.length <= 8 ? 'xl' : 'lg'}
-                  variant="hero"
-                  crown={isProta}
-                  readyBadge={done}
-                  bounce={done || isProta}
-                />
+        {/* Escenario orgánico abierto al tamaño MÁXIMO */}
+        <div
+          ref={stageRef}
+          style={{ flex: 1, minHeight: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}
+        >
+          <div
+            className="organic-stage-grid"
+            style={{ maxWidth: stageFit.rowMaxWidth, gap: `${stageFit.gapY}px ${stageFit.gapX}px`, padding: 6 }}
+          >
+            {players.map((p) => {
+              const done = submittedIds.has(p.id);
+              const isProta = p.id === state.protagonistId;
+              return (
                 <div
-                  className="fighter-name-3d-overlay"
-                  style={{ fontSize: players.length <= 5 ? '3.3rem' : '2.5rem', marginTop: -44 }}
+                  key={p.id}
+                  className="organic-fighter"
+                  style={{ '--fighter-color': isProta ? '#ffcc33' : p.color, opacity: done ? 1 : 0.78 } as React.CSSProperties}
                 >
-                  {p.name}
+                  <PixelAvatar
+                    name={p.name}
+                    avatarUrl={p.avatar_url}
+                    characterId={p.character_id}
+                    color={p.color}
+                    pixelSize={stageFit.avatarSize}
+                    variant="hero"
+                    crown={isProta}
+                    readyBadge={done}
+                    bounce={done || isProta}
+                  />
+                  <div
+                    className="fighter-name-3d-overlay"
+                    style={{ fontSize: stageFit.nameFontSize, marginTop: stageFit.nameMarginTop }}
+                  >
+                    {p.name}
+                  </div>
+                  <div className="fighter-pts-pill" style={{ color: done ? 'var(--green)' : 'var(--cyan)', fontSize: '0.84rem' }}>
+                    {done ? '⚡ ¡LISTO!' : isProta ? '⭐ VERDAD...' : '😈 TROLA...'}
+                  </div>
                 </div>
-                <div className="fighter-pts-pill" style={{ color: done ? 'var(--green)' : 'var(--cyan)', fontSize: '0.88rem' }}>
-                  {done ? '⚡ ¡LISTO!' : isProta ? '⭐ VERDAD...' : '😈 TROLA...'}
-                </div>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
         </div>
 
         <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
