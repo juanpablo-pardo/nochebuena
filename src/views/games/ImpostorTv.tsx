@@ -29,18 +29,18 @@ export const ImpostorTv: React.FC<ImpostorTvProps> = ({
     state.phase === 'clues' ? state.turnOrder.length : players.length;
   const stageExtraHeight =
     state.phase === 'clues'
-      ? 86
+      ? 48
       : state.phase === 'vote'
-        ? 54
+        ? 44
         : state.phase === 'reveal'
           ? 36
           : 16;
   const stageFit = useAutoFitGrid(stageRef, stageItemCount, {
     extraHeight: stageExtraHeight,
-    minSize: 74,
-    maxSize: state.phase === 'reveal' ? 190 : 300,
-    gapX: 22,
-    gapY: 14,
+    minSize: 64,
+    maxSize: state.phase === 'reveal' ? 195 : 320,
+    gapX: 24,
+    gapY: 6,
   });
 
   const playerById = (id: string) => players.find((p) => p.id === id);
@@ -119,7 +119,7 @@ export const ImpostorTv: React.FC<ImpostorTvProps> = ({
         >
           <div
             className="organic-stage-grid"
-            style={{ maxWidth: stageFit.rowMaxWidth, gap: `${stageFit.gapY}px ${stageFit.gapX}px`, padding: 6 }}
+            style={{ width: '100%', maxWidth: stageFit.rowMaxWidth, gap: `${stageFit.gapY}px ${stageFit.gapX}px`, padding: 0, overflow: 'visible' }}
           >
             {players.map((p) => {
               const done = submittedIds.has(p.id);
@@ -127,7 +127,7 @@ export const ImpostorTv: React.FC<ImpostorTvProps> = ({
                 <div
                   key={p.id}
                   className="organic-fighter"
-                  style={{ '--fighter-color': p.color, opacity: done ? 1 : 0.78 } as React.CSSProperties}
+                  style={{ width: stageFit.cellWidth, flexShrink: 0, '--fighter-color': p.color, opacity: done ? 1 : 0.78 } as React.CSSProperties}
                 >
                   <PixelAvatar
                     name={p.name}
@@ -234,7 +234,7 @@ export const ImpostorTv: React.FC<ImpostorTvProps> = ({
         >
           <div
             className="organic-stage-grid"
-            style={{ maxWidth: stageFit.rowMaxWidth, gap: `${stageFit.gapY}px ${stageFit.gapX}px`, padding: 6 }}
+            style={{ width: '100%', maxWidth: stageFit.rowMaxWidth, gap: `${stageFit.gapY}px ${stageFit.gapX}px`, padding: 0, overflow: 'visible' }}
           >
             {state.turnOrder.map((pid, idx) => {
               const p = playerById(pid);
@@ -248,27 +248,34 @@ export const ImpostorTv: React.FC<ImpostorTvProps> = ({
                   className={`organic-fighter ${isCurrent ? 'is-speaking' : 'is-dimmed'}`}
                   style={
                     {
+                      width: stageFit.cellWidth,
+                      flexShrink: 0,
                       '--fighter-color': p.color,
                       animationDelay: `${(idx % 6) * 0.05}s`,
                     } as React.CSSProperties
                   }
                 >
-                  {/* Etiqueta flotante del hablante actual */}
-                  <div style={{ minHeight: 30, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 2 }}>
-                    {isCurrent && (
-                      <span
-                        className="comic-stamp anim-pop"
-                        style={{
-                          background: '#00d9ff',
-                          color: '#04070f',
-                          fontSize: 'clamp(0.88rem, 1.6vh, 1.15rem)',
-                          textShadow: 'none',
-                        }}
-                      >
-                        🎙️ ¡TURNO DE {p.name}!
-                      </span>
-                    )}
-                  </div>
+                  {/* Etiqueta flotante superpuesta del hablante actual (no roba altura a los demás) */}
+                  {isCurrent && (
+                    <span
+                      className="comic-stamp anim-pop"
+                      style={{
+                        position: 'absolute',
+                        top: -6,
+                        left: '50%',
+                        transform: 'translateX(-50%) rotate(-3deg) skewX(-6deg)',
+                        whiteSpace: 'nowrap',
+                        zIndex: 25,
+                        background: '#00d9ff',
+                        color: '#04070f',
+                        fontSize: 'clamp(0.82rem, 1.5vh, 1.08rem)',
+                        padding: '3px 12px',
+                        textShadow: 'none',
+                      }}
+                    >
+                      🎙️ ¡TURNO!
+                    </span>
+                  )}
 
                   {/* Personaje recortado al tamaño MÁXIMO */}
                   <PixelAvatar
@@ -343,7 +350,7 @@ export const ImpostorTv: React.FC<ImpostorTvProps> = ({
         >
           <div
             className="organic-stage-grid"
-            style={{ maxWidth: stageFit.rowMaxWidth, gap: `${stageFit.gapY}px ${stageFit.gapX}px`, padding: 6 }}
+            style={{ width: '100%', maxWidth: stageFit.rowMaxWidth, gap: `${stageFit.gapY}px ${stageFit.gapX}px`, padding: 0, overflow: 'visible' }}
           >
             {players.map((p) => {
               const voted = submittedIds.has(p.id);
@@ -352,7 +359,7 @@ export const ImpostorTv: React.FC<ImpostorTvProps> = ({
                 <div
                   key={p.id}
                   className="organic-fighter"
-                  style={{ '--fighter-color': p.color } as React.CSSProperties}
+                  style={{ width: stageFit.cellWidth, flexShrink: 0, '--fighter-color': p.color } as React.CSSProperties}
                 >
                   <PixelAvatar
                     name={p.name}

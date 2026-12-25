@@ -209,12 +209,15 @@ export const TorneoTv: React.FC<TorneoTvProps> = ({
   if (state.phase === 'play') {
     return (
       <div className="tv-stage-fill">
-        <div className="pixel-panel pixel-panel-cyan anime-speedlines anim-pop" style={{ padding: '22px 28px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 14 }}>
-            <div className="comic-stamp" style={{ background: '#00d9ff', color: '#04070f', fontSize: '1.35rem', textShadow: 'none' }}>
+        <div
+          className="pixel-panel pixel-panel-cyan anime-speedlines anim-pop"
+          style={{ padding: 'clamp(8px, 1.4vh, 16px) clamp(14px, 2vw, 24px)', flexShrink: 0 }}
+        >
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 'clamp(6px, 1vh, 10px)' }}>
+            <div className="comic-stamp" style={{ background: '#00d9ff', color: '#04070f', fontSize: 'clamp(0.9rem, 1.7vh, 1.2rem)', textShadow: 'none' }}>
               🗳️ VOTACIÓN FAMILIAR · RONDA {state.round}/{state.totalRounds}
             </div>
-            <div className="pixel-badge" style={{ color: 'var(--green)', fontSize: '1.15rem', padding: '7px 16px' }}>
+            <div className="pixel-badge" style={{ color: 'var(--green)', fontSize: 'clamp(0.82rem, 1.5vh, 1rem)', padding: '4px 12px' }}>
               ⚡ {submittedIds.size} / {players.length} VOTOS
             </div>
           </div>
@@ -222,11 +225,11 @@ export const TorneoTv: React.FC<TorneoTvProps> = ({
           <div
             className="comic-bubble"
             style={{
-              fontSize: 'clamp(2rem, 3.4vw, 3.5rem)',
+              fontSize: 'clamp(1.2rem, 2.6vh, 2.3rem)',
               textAlign: 'center',
-              marginBottom: 18,
-              padding: 'clamp(20px, 2.5vw, 32px) 32px',
-              lineHeight: 1.22,
+              marginBottom: 'clamp(6px, 1vh, 12px)',
+              padding: 'clamp(8px, 1.4vh, 16px) 22px',
+              lineHeight: 1.2,
             }}
           >
             “{state.prompt}”
@@ -241,7 +244,7 @@ export const TorneoTv: React.FC<TorneoTvProps> = ({
         >
           <div
             className="organic-stage-grid"
-            style={{ maxWidth: stageFit.rowMaxWidth, gap: `${stageFit.gapY}px ${stageFit.gapX}px`, padding: 6 }}
+            style={{ width: '100%', maxWidth: stageFit.rowMaxWidth, gap: `${stageFit.gapY}px ${stageFit.gapX}px`, padding: 0, overflow: 'visible' }}
           >
             {players.map((p) => {
               const done = submittedIds.has(p.id);
@@ -249,7 +252,7 @@ export const TorneoTv: React.FC<TorneoTvProps> = ({
                 <div
                   key={p.id}
                   className="organic-fighter"
-                  style={{ '--fighter-color': p.color } as React.CSSProperties}
+                  style={{ width: stageFit.cellWidth, flexShrink: 0, '--fighter-color': p.color } as React.CSSProperties}
                 >
                   <PixelAvatar
                     name={p.name}

@@ -1028,7 +1028,7 @@ body {
 }
 
 .organic-fighter.is-speaking {
-  transform: translateY(-14px) scale(1.1);
+  transform: translateY(-4px) scale(1.04);
   z-index: 12;
 }
 
@@ -1066,8 +1066,8 @@ body {
 /* Jump Force 2-Column Main Arena + Host Control Sidebar for TV Lobby */
 .jf-lobby-stage {
   display: grid;
-  grid-template-columns: 1fr clamp(330px, 27vw, 430px);
-  gap: clamp(12px, 1.6vw, 22px);
+  grid-template-columns: 1fr clamp(300px, 24vw, 390px);
+  gap: clamp(10px, 1.4vw, 20px);
   align-items: stretch;
   flex: 1;
   min-height: 0;

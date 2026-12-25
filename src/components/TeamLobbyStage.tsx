@@ -133,7 +133,7 @@ export const TeamLobbyStage: React.FC<TeamLobbyStageProps> = ({
             ref={fuegoRef}
             style={{ flex: 1, minHeight: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}
           >
-            <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', gap: `${fuegoFit.gapY}px ${fuegoFit.gapX}px`, maxWidth: fuegoFit.rowMaxWidth }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', gap: `${fuegoFit.gapY}px ${fuegoFit.gapX}px`, width: '100%', maxWidth: fuegoFit.rowMaxWidth }}>
               {fuegoPlayers.map((p) => (
                 <button
                   key={p.id}
@@ -142,6 +142,8 @@ export const TeamLobbyStage: React.FC<TeamLobbyStageProps> = ({
                   title={`Mover a ${p.name} a Dojo Rayo`}
                   className="arena-fighter-stage"
                   style={{
+                    width: fuegoFit.cellWidth,
+                    flexShrink: 0,
                     background: 'transparent',
                     border: 'none',
                     cursor: 'pointer',
@@ -184,7 +186,7 @@ export const TeamLobbyStage: React.FC<TeamLobbyStageProps> = ({
             ref={rayoRef}
             style={{ flex: 1, minHeight: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}
           >
-            <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', gap: `${rayoFit.gapY}px ${rayoFit.gapX}px`, maxWidth: rayoFit.rowMaxWidth }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', gap: `${rayoFit.gapY}px ${rayoFit.gapX}px`, width: '100%', maxWidth: rayoFit.rowMaxWidth }}>
               {rayoPlayers.map((p) => (
                 <button
                   key={p.id}
@@ -193,6 +195,8 @@ export const TeamLobbyStage: React.FC<TeamLobbyStageProps> = ({
                   title={`Mover a ${p.name} a Dojo Fuego`}
                   className="arena-fighter-stage"
                   style={{
+                    width: rayoFit.cellWidth,
+                    flexShrink: 0,
                     background: 'transparent',
                     border: 'none',
                     cursor: 'pointer',

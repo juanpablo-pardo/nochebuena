@@ -97,11 +97,11 @@ export const HostTvView: React.FC<HostTvViewProps> = ({
   const processedActionIdsRef = useRef<Set<string>>(new Set());
   const lobbyArenaRef = useRef<HTMLDivElement | null>(null);
   const lobbyFit = useAutoFitGrid(lobbyArenaRef, players.length, {
-    extraHeight: 38,
-    minSize: 78,
-    maxSize: 310,
-    gapX: 20,
-    gapY: 12,
+    extraHeight: 34,
+    minSize: 64,
+    maxSize: 340,
+    gapX: 10,
+    gapY: 8,
   });
 
   const triggerShake = useCallback(() => {
@@ -1605,9 +1605,11 @@ export const HostTvView: React.FC<HostTvViewProps> = ({
                 <div
                   className="arena-fighters-grid"
                   style={{
+                    width: '100%',
                     maxWidth: lobbyFit.rowMaxWidth,
                     gap: `${lobbyFit.gapY}px ${lobbyFit.gapX}px`,
-                    padding: 4,
+                    padding: 0,
+                    overflow: 'visible',
                   }}
                 >
                   {players.map((p, idx) => (
@@ -1616,9 +1618,11 @@ export const HostTvView: React.FC<HostTvViewProps> = ({
                       className="arena-fighter-stage"
                       style={
                         {
+                          width: lobbyFit.cellWidth,
+                          flexShrink: 0,
                           '--fighter-color': p.color,
                           animationDelay: `${(idx % 6) * 0.06}s`,
-                          padding: '2px 2px 4px',
+                          padding: '2px 0 4px',
                         } as React.CSSProperties
                       }
                     >
